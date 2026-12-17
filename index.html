@@ -1,1306 +1,1243 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aplikasi S-PPD - Puskesmas Pekalangan Kota Cirebon</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <style>
-        body { font-family: 'Inter', sans-serif; }
-        /* Gaya khusus untuk cetak dokumen resmi A4 */
-        @media print {
-            @page {
-                size: A4 portrait;
-                margin: 10mm 14mm;
-            }
-            body {
-                background: #ffffff !important;
-                margin: 0 !important;
-                padding: 0 !important;
-            }
-            .no-print { display: none !important; }
-            .print-only { display: block !important; }
-            #print-area {
-                box-shadow: none !important;
-                border: none !important;
-                margin: 0 !important;
-                padding: 0 !important;
-                width: 100% !important;
-                max-width: 100% !important;
-            }
-        }
-        .print-only { display: none; }
-        .doc-table, .doc-table th, .doc-table td {
-            border: 1px solid #000;
-            border-collapse: collapse;
-        }
-        .doc-serif {
-            font-family: "Times New Roman", Times, serif;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S-PPD Digital | Puskesmas Pekalangan Kota Cirebon</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    @media print {
+      @page { size: A4 portrait; margin: 10mm 12mm; }
+      body { background: #fff !important; color: #000 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      #printArea {
+        box-shadow: none !important;
+        border: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+      .print-table, .print-table th, .print-table td {
+        border: 1px solid #000 !important;
+        border-collapse: collapse !important;
+      }
+    }
+    .print-only { display: none; }
+    .kop-table { border-bottom: 3px double #000; }
+    .serif-doc { font-family: 'Times New Roman', Times, serif; }
+  </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
-    <!-- ================= KONTEN UTAMA (NON-PRINT) ================= -->
-    <div id="app-shell" class="no-print flex flex-1 flex-col lg:flex-row min-h-screen">
-
-        <!-- Sidebar / Header Navigasi (Versi Awal) -->
-        <aside class="w-full lg:w-64 bg-gradient-to-b from-teal-800 via-teal-900 to-slate-900 text-white flex flex-col shadow-xl shrink-0">
-            <!-- Brand Header -->
-            <div class="p-5 border-b border-teal-700/60 flex items-center gap-3">
-                <div class="w-11 h-11 rounded-xl bg-white/10 backdrop-blur border border-white/20 flex items-center justify-center shrink-0">
-                    <!-- Logo Emblem SVG Sederhana (Versi Awal) -->
-                    <svg viewBox="0 0 64 64" class="w-8 h-8">
-                        <path d="M12,8 L52,8 L52,34 C52,48 32,58 32,58 C32,58 12,48 12,34 Z" fill="#0d9488" stroke="#fef08a" stroke-width="3"/>
-                        <path d="M32,18 L32,42 M20,30 L44,30" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
-                        <circle cx="32" cy="30" r="3.5" fill="#fef08a"/>
-                    </svg>
-                </div>
-                <div class="leading-tight">
-                    <h1 class="font-bold text-base tracking-wide text-white">S-PPD BLUD</h1>
-                    <p class="text-[11px] text-teal-200 font-medium">Puskesmas Pekalangan</p>
-                    <p class="text-[10px] text-slate-300" id="sidebar-year-label">Kota Cirebon • 2027</p>
-                </div>
-            </div>
-
-            <!-- Menu Navigasi -->
-            <nav class="flex-1 p-3 flex lg:flex-col gap-1.5 overflow-x-auto lg:overflow-visible">
-                <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all bg-teal-600 text-white shadow-md whitespace-nowrap">
-                    <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
-                    <span>Dashboard & Rekap</span>
-                </button>
-                <button onclick="switchTab('form')" id="nav-form" class="nav-btn flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-200 hover:bg-white/10 hover:text-white whitespace-nowrap">
-                    <i data-lucide="file-plus-2" class="w-4 h-4 shrink-0"></i>
-                    <span>Buat Form S-PPD</span>
-                </button>
-                <button onclick="switchTab('history')" id="nav-history" class="nav-btn flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-200 hover:bg-white/10 hover:text-white whitespace-nowrap">
-                    <i data-lucide="history" class="w-4 h-4 shrink-0"></i>
-                    <span>Riwayat & Arsip</span>
-                    <span id="badge-count" class="ml-auto bg-teal-500/30 text-teal-100 text-xs px-2 py-0.5 rounded-full font-semibold">0</span>
-                </button>
-                <button onclick="requestSettingsAccess()" id="nav-settings" class="nav-btn flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-200 hover:bg-white/10 hover:text-white whitespace-nowrap">
-                    <i data-lucide="lock" class="w-4 h-4 shrink-0 text-amber-300"></i>
-                    <span>Pengaturan</span>
-                </button>
-            </nav>
-
-            <!-- Info Rekening Default -->
-            <div class="hidden lg:block p-4 m-3 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-300 space-y-1">
-                <div class="flex items-center gap-1.5 text-teal-300 font-semibold">
-                    <i data-lucide="landmark" class="w-3.5 h-3.5"></i>
-                    <span>Rekening Pencairan</span>
-                </div>
-                <p class="text-white font-medium" id="sidebar-bank">Bank Jabar Banten</p>
-                <p class="font-mono text-teal-200" id="sidebar-rek">0115847090001</p>
-            </div>
-        </aside>
-
-        <!-- Area Konten Utama -->
-        <main class="flex-1 flex flex-col min-w-0">
-            <!-- Topbar -->
-            <header class="bg-white border-b border-slate-200 px-5 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-10">
-                <div>
-                    <h2 id="page-title" class="text-lg sm:text-xl font-bold text-slate-800">Dashboard & Rekapitulasi Bulanan</h2>
-                    <p id="page-subtitle" class="text-xs sm:text-sm text-slate-500">Ringkasan permintaan pencairan dana BLUD Puskesmas Pekalangan Kota Cirebon</p>
-                </div>
-                <div class="flex items-center gap-2.5">
-                    <!-- Dropdown Pilih Tahun Anggaran -->
-                    <div class="flex items-center gap-2 bg-slate-100 border border-slate-200 rounded-xl px-3 py-1.5">
-                        <i data-lucide="calendar" class="w-4 h-4 text-teal-700 shrink-0"></i>
-                        <label for="global-year-select" class="text-xs font-semibold text-slate-600 hidden sm:inline">Tahun:</label>
-                        <select id="global-year-select" onchange="changeSelectedYear(this.value)" class="bg-transparent text-xs sm:text-sm font-bold text-slate-800 outline-none cursor-pointer">
-                            <option value="2027" selected>2027</option>
-                            <option value="2028">2028</option>
-                            <option value="2029">2029</option>
-                            <option value="2030">2030</option>
-                        </select>
-                    </div>
-                    <button onclick="startNewForm()" class="inline-flex items-center gap-2 bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition">
-                        <i data-lucide="plus" class="w-4 h-4"></i>
-                        <span>S-PPD Baru</span>
-                    </button>
-                </div>
-            </header>
-
-            <!-- Container Halaman -->
-            <div class="p-4 sm:p-8 flex-1 space-y-6">
-
-                <!-- 1. HALAMAN DASHBOARD & REKAP -->
-                <section id="tab-dashboard" class="space-y-6">
-                    <!-- Kartu Ringkasan -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-start justify-between">
-                            <div>
-                                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider" id="stat-label-total">Total Permintaan 2027</p>
-                                <h3 id="stat-total-diminta" class="text-xl font-extrabold text-slate-800 mt-1">Rp 0</h3>
-                                <p class="text-xs text-teal-600 mt-1 font-medium">Akumulasi tahun berjalan</p>
-                            </div>
-                            <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center">
-                                <i data-lucide="wallet" class="w-5 h-5"></i>
-                            </div>
-                        </div>
-                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-start justify-between">
-                            <div>
-                                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Jumlah Surat S-PPD</p>
-                                <h3 id="stat-jumlah-surat" class="text-xl font-extrabold text-slate-800 mt-1">0 Surat</h3>
-                                <p class="text-xs text-slate-500 mt-1">Tersimpan di arsip lokal</p>
-                            </div>
-                            <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-                                <i data-lucide="file-text" class="w-5 h-5"></i>
-                            </div>
-                        </div>
-                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-start justify-between">
-                            <div>
-                                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Dibayarkan</p>
-                                <h3 id="stat-total-dibayar" class="text-xl font-extrabold text-emerald-700 mt-1">Rp 0</h3>
-                                <p class="text-xs text-emerald-600 mt-1 font-medium">Dana telah disetujui</p>
-                            </div>
-                            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                                <i data-lucide="badge-check" class="w-5 h-5"></i>
-                            </div>
-                        </div>
-                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-start justify-between">
-                            <div>
-                                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Bulan Tertinggi</p>
-                                <h3 id="stat-bulan-tertinggi" class="text-xl font-extrabold text-amber-600 mt-1">-</h3>
-                                <p id="stat-bulan-tertinggi-nom" class="text-xs text-slate-500 mt-1">Rp 0</p>
-                            </div>
-                            <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
-                                <i data-lucide="trending-up" class="w-5 h-5"></i>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Grafik & Tabel Rekap 12 Bulan -->
-                    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
-                        <!-- Grafik Batang Chart.js -->
-                        <div class="xl:col-span-7 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
-                            <div class="flex items-center justify-between mb-4">
-                                <div>
-                                    <h3 class="font-bold text-slate-800">Grafik Pencairan Dana Bulanan</h3>
-                                    <p class="text-xs text-slate-500" id="chart-subtitle">Perbandingan permintaan dana Januari – Desember 2027</p>
-                                </div>
-                                <span id="chart-year-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200">TA 2027</span>
-                            </div>
-                            <div class="h-72 relative">
-                                <canvas id="monthlyChart"></canvas>
-                            </div>
-                        </div>
-
-                        <!-- Tabel Rekapitulasi 12 Bulan -->
-                        <div class="xl:col-span-5 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col">
-                            <div class="p-5 border-b border-slate-100">
-                                <h3 class="font-bold text-slate-800" id="recap-title">Rekapitulasi 12 Bulan (2027)</h3>
-                                <p class="text-xs text-slate-500">Ringkasan total surat dan nominal per bulan</p>
-                            </div>
-                            <div class="overflow-y-auto max-h-80 flex-1">
-                                <table class="w-full text-sm text-left">
-                                    <thead class="bg-slate-50 text-slate-600 text-xs uppercase sticky top-0">
-                                        <tr>
-                                            <th class="px-4 py-2.5 font-semibold">Bulan</th>
-                                            <th class="px-3 py-2.5 font-semibold text-center">Surat</th>
-                                            <th class="px-4 py-2.5 font-semibold text-right">Total Diminta</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="monthly-recap-body" class="divide-y divide-slate-100"></tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- 2. HALAMAN FORM S-PPD DINAMIS -->
-                <section id="tab-form" class="hidden space-y-6">
-                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-                        <div class="p-5 bg-gradient-to-r from-teal-700 to-teal-600 text-white flex flex-wrap items-center justify-between gap-3">
-                            <div>
-                                <h3 class="font-bold text-lg">Formulir Surat Permintaan Pencairan Dana (S-PPD)</h3>
-                                <p class="text-xs text-teal-100">Lengkapi data surat, rincian kegiatan, dan nominal pencairan dana</p>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <button onclick="resetForm()" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-medium transition">Reset Form</button>
-                                <button onclick="saveAndPreview()" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-white text-teal-800 hover:bg-teal-50 text-xs font-bold shadow transition">
-                                    <i data-lucide="printer" class="w-4 h-4"></i>
-                                    <span>Simpan & Cetak A4</span>
-                                </button>
-                            </div>
-                        </div>
-
-                        <form id="sppd-form" class="p-5 sm:p-6 space-y-6" onsubmit="event.preventDefault(); saveSPPD();">
-                            <input type="hidden" id="edit-id" value="">
-
-                            <!-- Baris Info Surat -->
-                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Nomor Surat *</label>
-                                    <input type="text" id="f-nomor" placeholder="Contoh: 440/001/PKM-PKL/2026" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Tanggal Surat *</label>
-                                    <input type="date" id="f-tanggal" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Bulan Pencairan *</label>
-                                    <select id="f-bulan" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none">
-                                        <option value="0">Januari</option><option value="1">Februari</option>
-                                        <option value="2">Maret</option><option value="3">April</option>
-                                        <option value="4">Mei</option><option value="5">Juni</option>
-                                        <option value="6">Juli</option><option value="7">Agustus</option>
-                                        <option value="8">September</option><option value="9">Oktober</option>
-                                        <option value="10">November</option><option value="11">Desember</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Periode Tahun *</label>
-                                    <select id="f-periode" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none">
-                                        <option value="2027" selected>2027</option>
-                                        <option value="2028">2028</option>
-                                        <option value="2029">2029</option>
-                                        <option value="2030">2030</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <!-- Info Pengirim, Tujuan, dan Bank -->
-                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200/70">
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Dari</label>
-                                    <input type="text" id="f-dari" value="Bendahara Pengeluaran" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Kepada</label>
-                                    <input type="text" id="f-kepada" value="Pejabat Pengelola keuangan (PPK)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Bank</label>
-                                    <input type="text" id="f-bank" value="Bank Jabar Banten" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">No. Rekening / VA</label>
-                                    <input type="text" id="f-rekening" value="0115847090001" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-mono bg-white">
-                                </div>
-                            </div>
-
-                            <!-- Tabel Uraian Dinamis -->
-                            <div class="space-y-3">
-                                <div class="flex flex-wrap items-center justify-between gap-2">
-                                    <div>
-                                        <h4 class="font-bold text-slate-800 text-sm">Rincian Uraian Permintaan Dana</h4>
-                                        <p class="text-xs text-slate-500">Tambahkan baris kegiatan sesuai kebutuhan pencairan</p>
-                                    </div>
-                                    <button type="button" onclick="addItemRow()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-50 text-teal-700 hover:bg-teal-100 border border-teal-200 text-xs font-semibold transition">
-                                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                                        <span>Tambah Baris</span>
-                                    </button>
-                                </div>
-
-                                <div class="overflow-x-auto border border-slate-200 rounded-xl">
-                                    <table class="w-full text-sm text-left">
-                                        <thead class="bg-slate-100 text-slate-700 text-xs uppercase">
-                                            <tr>
-                                                <th class="px-3 py-2.5 w-12 text-center">No</th>
-                                                <th class="px-3 py-2.5">Uraian Permintaan Dana</th>
-                                                <th class="px-3 py-2.5 w-48">Jumlah (Rp)</th>
-                                                <th class="px-3 py-2.5 w-52">Keterangan</th>
-                                                <th class="px-3 py-2.5 w-14 text-center">Aksi</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="items-tbody" class="divide-y divide-slate-200 bg-white"></tbody>
-                                        <tfoot class="bg-teal-50/70 font-bold text-slate-800">
-                                            <tr>
-                                                <td colspan="2" class="px-4 py-3 text-right uppercase text-xs tracking-wide">Jumlah Total Diminta</td>
-                                                <td class="px-3 py-3 text-teal-800 font-extrabold" id="form-total-display">Rp 0</td>
-                                                <td colspan="2"></td>
-                                            </tr>
-                                        </tfoot>
-                                    </table>
-                                </div>
-                            </div>
-
-                            <!-- Kotak S-PPD Yang Disetujui & Terbilang -->
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-xl bg-amber-50/60 border border-amber-200/80">
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Jumlah yang Dibayarkan (Rp)</label>
-                                    <input type="number" id="f-dibayarkan" min="0" placeholder="Otomatis mengikuti total jika dikosongkan" oninput="recalculateForm()" class="w-full px-3.5 py-2 rounded-xl border border-amber-300 bg-white text-sm focus:ring-2 focus:ring-amber-400 outline-none">
-                                    <p class="text-[11px] text-slate-500 mt-1">Kosongkan atau isi 0 jika belum dibayarkan, atau klik samakan.</p>
-                                    <button type="button" onclick="syncDibayarkan()" class="mt-1.5 text-xs text-teal-700 hover:underline font-medium">Samakan dengan Jumlah Diminta</button>
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Uang Sejumlah (Terbilang Otomatis)</label>
-                                    <div id="f-terbilang-display" class="p-3 rounded-xl bg-white border border-amber-200 text-sm italic font-medium text-slate-800 min-h-[58px] flex items-center">
-                                        Nol Rupiah
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Tombol Simpan -->
-                            <div class="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-slate-100">
-                                <button type="button" onclick="switchTab('dashboard')" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-semibold transition">Batal</button>
-                                <button type="submit" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold shadow-md transition">
-                                    <i data-lucide="save" class="w-4 h-4"></i>
-                                    <span>Simpan Data S-PPD</span>
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </section>
-
-                <!-- 3. HALAMAN RIWAYAT & ARSIP -->
-                <section id="tab-history" class="hidden space-y-5">
-                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-                        <div class="p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
-                            <div>
-                                <h3 class="font-bold text-slate-800">Arsip Surat Permintaan Pencairan Dana</h3>
-                                <p class="text-xs text-slate-500">Daftar seluruh pengajuan S-PPD yang tersimpan di perangkat ini</p>
-                            </div>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <select id="filter-bulan" onchange="renderHistory()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white">
-                                    <option value="all">Semua Bulan</option>
-                                    <option value="0">Januari</option><option value="1">Februari</option>
-                                    <option value="2">Maret</option><option value="3">April</option>
-                                    <option value="4">Mei</option><option value="5">Juni</option>
-                                    <option value="6">Juli</option><option value="7">Agustus</option>
-                                    <option value="8">September</option><option value="9">Oktober</option>
-                                    <option value="10">November</option><option value="11">Desember</option>
-                                </select>
-                                <input type="text" id="search-history" oninput="renderHistory()" placeholder="Cari nomor / uraian..." class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm w-48 sm:w-56">
-                            </div>
-                        </div>
-
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-sm text-left">
-                                <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
-                                    <tr>
-                                        <th class="px-4 py-3 font-semibold">Nomor Surat</th>
-                                        <th class="px-4 py-3 font-semibold">Tanggal / Bulan</th>
-                                        <th class="px-4 py-3 font-semibold">Uraian Utama</th>
-                                        <th class="px-4 py-3 font-semibold text-right">Diminta</th>
-                                        <th class="px-4 py-3 font-semibold text-right">Dibayarkan</th>
-                                        <th class="px-4 py-3 font-semibold text-center">Aksi</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="history-tbody" class="divide-y divide-slate-100"></tbody>
-                            </table>
-                        </div>
-                        <div id="history-empty" class="hidden p-10 text-center text-slate-400">
-                            <i data-lucide="folder-open" class="w-10 h-10 mx-auto mb-2 opacity-60"></i>
-                            <p class="text-sm font-medium">Belum ada data S-PPD tersimpan.</p>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- 4. HALAMAN PENGATURAN (TERLINDUNGI PIN) -->
-                <section id="tab-settings" class="hidden space-y-6">
-                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-                        <div class="p-5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3">
-                            <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center">
-                                    <i data-lucide="shield-check" class="w-5 h-5"></i>
-                                </div>
-                                <div>
-                                    <h3 class="font-bold">Pengaturan Sistem & Identitas Instansi</h3>
-                                    <p class="text-xs text-slate-300">Mode administrator aktif • Perubahan akan langsung diterapkan ke kop surat cetak</p>
-                                </div>
-                            </div>
-                            <button onclick="lockSettings()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium">
-                                <i data-lucide="lock" class="w-3.5 h-3.5"></i>
-                                <span>Kunci Kembali</span>
-                            </button>
-                        </div>
-
-                        <form id="settings-form" onsubmit="event.preventDefault(); saveSettings();" class="p-6 space-y-6">
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Pemerintah Daerah</label>
-                                    <input type="text" id="s-pemda" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Dinas</label>
-                                    <input type="text" id="s-dinas" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Unit / Puskesmas</label>
-                                    <input type="text" id="s-unit" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Telepon & Email</label>
-                                    <input type="text" id="s-kontak" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
-                                </div>
-                                <div class="md:col-span-2">
-                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Alamat Lengkap</label>
-                                    <input type="text" id="s-alamat" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
-                                </div>
-                            </div>
-
-                            <hr class="border-slate-200">
-
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Bank Default</label>
-                                    <input type="text" id="s-bank" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-600 mb-1">No. Rekening / VA Default</label>
-                                    <input type="text" id="s-rekening" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-mono">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Direktur BLUD Puskesmas</label>
-                                    <input type="text" id="s-direktur" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-600 mb-1">NIP Direktur BLUD</label>
-                                    <input type="text" id="s-nip-direktur" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-mono">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Bendahara Pengeluaran</label>
-                                    <input type="text" id="s-bendahara" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-600 mb-1">NIP Bendahara Pengeluaran</label>
-                                    <input type="text" id="s-nip-bendahara" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-mono">
-                                </div>
-                            </div>
-
-                            <hr class="border-slate-200">
-
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Ubah Kode Akses (PIN) Baru</label>
-                                    <input type="password" id="s-pin" maxlength="8" placeholder="Kosongkan jika tidak ingin mengganti PIN" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-mono">
-                                </div>
-                                <div class="flex flex-wrap gap-2 justify-end">
-                                    <button type="button" onclick="confirmResetAll()" class="px-4 py-2 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold transition">
-                                        Reset Semua Data
-                                    </button>
-                                    <button type="submit" class="px-6 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold shadow transition">
-                                        Simpan Pengaturan
-                                    </button>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
-                </section>
-            </div>
-        </main>
-    </div>
-
-    <!-- ================= MODAL KODE AKSES (PIN) ================= -->
-    <div id="pin-modal" class="no-print fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden">
-            <div class="p-6 text-center space-y-3">
-                <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto">
-                    <i data-lucide="key-round" class="w-6 h-6"></i>
-                </div>
-                <h3 class="font-bold text-slate-800 text-lg">Masukkan Kode Akses</h3>
-                <p class="text-xs text-slate-500">Halaman Pengaturan dilindungi PIN Administrator.<br>(PIN default: <span class="font-mono font-bold text-slate-700">1234</span>)</p>
-                <input type="password" id="pin-input" maxlength="8" placeholder="••••" onkeydown="if(event.key==='Enter') verifyPin();" class="w-full text-center text-2xl tracking-[0.4em] font-mono px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 outline-none">
-                <p id="pin-error" class="text-xs text-red-600 font-medium hidden">Kode akses salah. Silakan coba lagi.</p>
-                <div class="flex gap-2 pt-2">
-                    <button onclick="closePinModal()" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50">Batal</button>
-                    <button onclick="verifyPin()" class="flex-1 py-2.5 rounded-xl bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700">Buka</button>
-                </div>
-            </div>
+  <!-- TOP NAVBAR -->
+  <header class="no-print bg-emerald-800 text-white shadow-md sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="bg-white p-1.5 rounded-lg shadow-sm flex items-center justify-center w-10 h-10">
+          <!-- Simple SVG Emblem -->
+          <svg viewBox="0 0 64 64" class="w-8 h-8" xmlns="http://www.w3.org/2000/svg">
+            <path d="M8 6 H56 V32 C56 48 32 58 32 58 C32 58 8 48 8 32 Z" fill="#facc15" stroke="#0f172a" stroke-width="3"/>
+            <path d="M10 34 H54 C53 47 32 55.5 32 55.5 C32 55.5 11 47 10 34 Z" fill="#0284c7"/>
+            <path d="M14 40 Q23 36 32 40 T50 40" fill="none" stroke="#ffffff" stroke-width="2.5"/>
+            <path d="M17 46 Q24.5 42 32 46 T47 46" fill="none" stroke="#ffffff" stroke-width="2.5"/>
+            <ellipse cx="32" cy="20" rx="8" ry="10" fill="#16a34a" stroke="#0f172a" stroke-width="2"/>
+            <circle cx="32" cy="18" r="2" fill="#ffffff"/>
+          </svg>
         </div>
-    </div>
-
-    <!-- ================= MODAL KONFIRMASI / HAPUS ================= -->
-    <div id="confirm-modal" class="no-print fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 text-center space-y-4">
-            <div class="w-12 h-12 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center mx-auto">
-                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
-            </div>
-            <h3 id="confirm-title" class="font-bold text-slate-800">Konfirmasi</h3>
-            <p id="confirm-msg" class="text-sm text-slate-500"></p>
-            <div class="flex gap-2">
-                <button onclick="closeConfirmModal()" class="flex-1 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50">Batal</button>
-                <button id="confirm-ok-btn" class="flex-1 py-2 rounded-xl bg-red-600 text-white text-sm font-semibold hover:bg-red-700">Ya, Lanjutkan</button>
-            </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold leading-tight tracking-tight">S-PPD Digital</h1>
+          <p class="text-[11px] sm:text-xs text-emerald-100">Puskesmas Pekalangan Kota Cirebon</p>
         </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <label for="globalYear" class="text-xs text-emerald-100 font-medium hidden sm:inline">Tahun:</label>
+        <select id="globalYear" onchange="changeGlobalYear(this.value)" class="bg-emerald-900 text-white text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-lg border border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-300">
+          <option value="2027" selected>2027</option>
+          <option value="2028">2028</option>
+          <option value="2029">2029</option>
+          <option value="2030">2030</option>
+        </select>
+      </div>
     </div>
 
-    <!-- ================= TOAST NOTIFIKASI ================= -->
-    <div id="toast" class="no-print fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl text-sm font-medium flex items-center gap-2">
-        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
-        <span id="toast-text">Tersimpan!</span>
-    </div>
+    <!-- NAVIGATION TABS -->
+    <nav class="bg-emerald-900/60 border-t border-emerald-700/60">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex overflow-x-auto gap-1 py-1.5">
+        <button data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition bg-white text-emerald-900 shadow-sm">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
+        </button>
+        <button data-tab="form" onclick="openNewForm()" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition text-emerald-100 hover:bg-emerald-700/70">
+          <i data-lucide="file-plus-2" class="w-4 h-4"></i> Buat S-PPD
+        </button>
+        <button data-tab="riwayat" onclick="switchTab('riwayat')" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition text-emerald-100 hover:bg-emerald-700/70">
+          <i data-lucide="history" class="w-4 h-4"></i> Riwayat & Arsip
+        </button>
+        <button data-tab="verifikasi" onclick="openProtectedMenu('verifikasi')" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition text-emerald-100 hover:bg-emerald-700/70">
+          <i data-lucide="shield-check" class="w-4 h-4"></i> Verifikasi Kapusk
+        </button>
+        <button data-tab="pengaturan" onclick="openProtectedMenu('pengaturan')" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition text-emerald-100 hover:bg-emerald-700/70">
+          <i data-lucide="settings" class="w-4 h-4"></i> Pengaturan
+        </button>
+      </div>
+    </nav>
+  </header>
 
-    <!-- ================= AREA CETAK DOKUMEN RESMI A4 ================= -->
-    <div id="print-area" class="print-only doc-serif text-black bg-white mx-auto">
-        <div style="border: 1px solid #000; padding: 14px 18px;">
-            <!-- KOP SURAT RESMI -->
-            <div style="display:flex; align-items:center; gap:14px; padding-bottom:10px; border-bottom:3px double #000;">
-                <div style="width:74px; flex-shrink:0; text-align:center;">
-                    <!-- Logo Emblem SVG Sederhana (Versi Awal) -->
-                    <svg viewBox="0 0 80 90" width="68" height="76">
-                        <path d="M10,8 L70,8 L70,48 C70,68 40,80 40,80 C40,80 10,68 10,48 Z" fill="#0d9488" stroke="#000" stroke-width="3"/>
-                        <path d="M40,22 L40,58 M22,40 L58,40" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
-                        <circle cx="40" cy="40" r="5" fill="#facc15" stroke="#000" stroke-width="1.5"/>
-                    </svg>
-                </div>
-                <div style="flex:1; text-align:center; line-height:1.3;">
-                    <div id="p-pemda" style="font-size:13pt; font-weight:bold; text-transform:uppercase;">PEMERINTAH KOTA CIREBON</div>
-                    <div id="p-dinas" style="font-size:13pt; font-weight:bold; text-transform:uppercase;">DINAS KESEHATAN</div>
-                    <div id="p-unit" style="font-size:15pt; font-weight:bold; text-transform:uppercase;">PUSKESMAS PEKALANGAN</div>
-                    <div id="p-alamat" style="font-size:9.5pt;">Jl. Pekalangan Gang Kyai Madrais No. 40, Cirebon 45118</div>
-                    <div id="p-kontak" style="font-size:9pt;">Telepon (0231) 8308519 Email: puskesmaspekalangan@gmail.com</div>
-                </div>
-            </div>
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 no-print">
 
-            <!-- JUDUL -->
-            <div style="text-align:center; font-size:12.5pt; font-weight:bold; text-decoration:underline; padding:12px 0 10px 0;">
-                SURAT PERMINTAAN PENCAIRAN DANA
-            </div>
-
-            <!-- HEADER META -->
-            <table style="width:100%; font-size:10.5pt; margin-bottom:8px; border-collapse:collapse;">
-                <tr>
-                    <td style="width:14%; padding:2px 0;">Nomor</td>
-                    <td style="width:2%;">:</td>
-                    <td style="width:40%;" id="p-nomor">-</td>
-                    <td style="width:12%;">Dari</td>
-                    <td style="width:2%;">:</td>
-                    <td id="p-dari">Bendahara Pengeluaran</td>
-                </tr>
-                <tr>
-                    <td style="padding:2px 0;">Tanggal</td>
-                    <td>:</td>
-                    <td id="p-tanggal">-</td>
-                    <td>Periode</td>
-                    <td>:</td>
-                    <td id="p-periode">2027</td>
-                </tr>
-            </table>
-
-            <!-- INFO BANK -->
-            <div style="border-top:1px solid #000; border-bottom:1px solid #000; padding:6px 0; font-size:10.5pt; margin-bottom:6px;">
-                <div style="margin-bottom:3px;">Hendaklah mencairkan / memindahbukukan dari Bank Rekening</div>
-                <table style="width:100%; font-size:10.5pt; border-collapse:collapse;">
-                    <tr>
-                        <td style="width:26%;">Bank</td>
-                        <td style="width:2%;">:</td>
-                        <td id="p-bank">Bank Jabar Banten</td>
-                    </tr>
-                    <tr>
-                        <td>No. Rekening / VA</td>
-                        <td>:</td>
-                        <td id="p-rekening">0115847090001</td>
-                    </tr>
-                    <tr>
-                        <td>Sebesar</td>
-                        <td>:</td>
-                        <td style="font-weight:bold;" id="p-sebesar">Rp. 0</td>
-                    </tr>
-                </table>
-            </div>
-
-            <div style="font-size:10.5pt; margin:6px 0 8px 0;">
-                <strong>Kepada</strong> &nbsp;&nbsp;: &nbsp;<span id="p-kepada">Pejabat Pengelola keuangan (PPK)</span>
-            </div>
-
-            <!-- TABEL URAIAN -->
-            <table class="doc-table" style="width:100%; font-size:10pt; margin-bottom:10px;">
-                <thead>
-                    <tr style="background:#f3f4f6;">
-                        <th style="width:6%; padding:6px; text-align:center;">NO</th>
-                        <th style="width:48%; padding:6px; text-align:left;">URAIAN</th>
-                        <th style="width:22%; padding:6px; text-align:right;">JUMLAH</th>
-                        <th style="width:24%; padding:6px; text-align:left;">KETERANGAN</th>
-                    </tr>
-                </thead>
-                <tbody id="p-items-body"></tbody>
-                <tfoot>
-                    <tr>
-                        <td colspan="2" style="padding:6px; text-align:right; font-weight:bold;">JUMLAH</td>
-                        <td id="p-total" style="padding:6px; text-align:right; font-weight:bold;">Rp. -</td>
-                        <td style="padding:6px;"></td>
-                    </tr>
-                </tfoot>
-            </table>
-
-            <!-- KOTAK PERSETUJUAN -->
-            <div style="border:1px solid #000; padding:8px 10px; font-size:10pt; margin-bottom:16px;">
-                <div style="font-weight:bold; text-decoration:underline; margin-bottom:4px;">S-PPD Yang disetujui</div>
-                <table style="width:100%; font-size:10pt; border-collapse:collapse;">
-                    <tr>
-                        <td style="width:28%; padding:2px 0;">Jumlah yang Diminta</td>
-                        <td style="width:2%;">:</td>
-                        <td id="p-diminta" style="font-weight:bold;">Rp. 0</td>
-                    </tr>
-                    <tr>
-                        <td style="padding:2px 0;">Jumlah yang Dibayarkan</td>
-                        <td>:</td>
-                        <td id="p-dibayarkan" style="font-weight:bold;">Rp. 0</td>
-                    </tr>
-                    <tr>
-                        <td style="padding:2px 0; vertical-align:top;">Uang Sejumlah</td>
-                        <td style="vertical-align:top;">:</td>
-                        <td id="p-terbilang" style="font-style:italic; font-weight:bold;">Nol Rupiah</td>
-                    </tr>
-                </table>
-            </div>
-
-            <!-- TANDA TANGAN -->
-            <table style="width:100%; font-size:10.5pt; text-align:center; border-collapse:collapse; margin-top:12px;">
-                <tr>
-                    <td style="width:50%;"></td>
-                    <td style="width:50%; padding-bottom:6px;" id="p-titimangsa">Cirebon, ................ 2027</td>
-                </tr>
-                <tr>
-                    <td>Mengetahui,<br>Direktur BLUD Puskesmas Pekalangan</td>
-                    <td><br>Bendahara Pengeluaran</td>
-                </tr>
-                <tr>
-                    <td style="height:68px;"></td>
-                    <td style="height:68px;"></td>
-                </tr>
-                <tr>
-                    <td><strong style="text-decoration:underline;" id="p-direktur">dr.Hj.Erlina, M.H</strong><br><span id="p-nip-direktur">Nip. 19750510 200604 2 024</span></td>
-                    <td><strong style="text-decoration:underline;" id="p-bendahara">Sri Maryati, Am.Kep</strong><br><span id="p-nip-bendahara">Nip. 19791228 200902 2 001</span></td>
-                </tr>
-            </table>
+    <!-- DASHBOARD TAB -->
+    <section id="tab-dashboard" class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h2 class="text-xl font-bold text-slate-800">Dashboard Permintaan Pencairan Dana</h2>
+          <p class="text-sm text-slate-500">Rekapitulasi S-PPD Tahun Anggaran <span id="dashYearLabel" class="font-semibold text-emerald-700">2027</span></p>
         </div>
+        <button onclick="openNewForm()" class="inline-flex items-center justify-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow-sm transition">
+          <i data-lucide="plus" class="w-4 h-4"></i> Tambah S-PPD Baru
+        </button>
+      </div>
+
+      <!-- KPI CARDS -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Diminta</span>
+            <span class="p-2 bg-emerald-50 text-emerald-700 rounded-lg"><i data-lucide="wallet" class="w-4 h-4"></i></span>
+          </div>
+          <p id="kpiTotalDiminta" class="text-xl font-bold text-slate-800 mt-3">Rp 0</p>
+          <p class="text-xs text-slate-400 mt-1">Akumulasi tahun terpilih</p>
+        </div>
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Dibayarkan</span>
+            <span class="p-2 bg-blue-50 text-blue-700 rounded-lg"><i data-lucide="badge-check" class="w-4 h-4"></i></span>
+          </div>
+          <p id="kpiTotalDibayar" class="text-xl font-bold text-blue-700 mt-3">Rp 0</p>
+          <p class="text-xs text-slate-400 mt-1">Disetujui Kepala Puskesmas</p>
+        </div>
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Jumlah Surat</span>
+            <span class="p-2 bg-amber-50 text-amber-700 rounded-lg"><i data-lucide="file-text" class="w-4 h-4"></i></span>
+          </div>
+          <p id="kpiJumlahSurat" class="text-xl font-bold text-slate-800 mt-3">0</p>
+          <p id="kpiMenungguLabel" class="text-xs text-amber-600 mt-1">0 menunggu verifikasi</p>
+        </div>
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Bulan Tertinggi</span>
+            <span class="p-2 bg-purple-50 text-purple-700 rounded-lg"><i data-lucide="trending-up" class="w-4 h-4"></i></span>
+          </div>
+          <p id="kpiBulanTertinggi" class="text-xl font-bold text-slate-800 mt-3">-</p>
+          <p id="kpiNilaiTertinggi" class="text-xs text-slate-400 mt-1">Rp 0</p>
+        </div>
+      </div>
+
+      <!-- CHART & MONTHLY RECAP -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <h3 class="text-sm font-bold text-slate-800 mb-4 flex items-center gap-2">
+            <i data-lucide="bar-chart-3" class="w-4 h-4 text-emerald-700"></i> Grafik Permintaan Dana per Bulan
+          </h3>
+          <div class="h-72">
+            <canvas id="monthlyChart"></canvas>
+          </div>
+        </div>
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
+            <i data-lucide="calendar-range" class="w-4 h-4 text-emerald-700"></i> Rekap 12 Bulan
+          </h3>
+          <div class="max-h-72 overflow-y-auto divide-y divide-slate-100 text-xs" id="monthlyRecapList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FORM S-PPD TAB -->
+    <section id="tab-form" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h2 id="formHeading" class="text-xl font-bold text-slate-800">Buat Surat Permintaan Pencairan Dana (S-PPD)</h2>
+          <p class="text-sm text-slate-500">Isi nomor surat, tanggal, rekening Bank BJB, dan rincian permintaan dana.</p>
+        </div>
+        <button type="button" onclick="switchTab('riwayat')" class="text-sm text-slate-600 hover:text-slate-900 font-medium inline-flex items-center gap-1">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i> Kembali ke Riwayat
+        </button>
+      </div>
+
+      <form id="sppdForm" onsubmit="saveSppd(event)" class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-6">
+        <input type="hidden" id="editRecordId" />
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="lg:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor Surat *</label>
+            <input type="text" id="fNomor" required placeholder="Contoh: 900/001/PKM-PKL/2027" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Surat *</label>
+            <input type="date" id="fTanggal" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Periode Tahun *</label>
+            <select id="fTahun" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
+              <option value="2027">2027</option>
+              <option value="2028">2028</option>
+              <option value="2029">2029</option>
+              <option value="2030">2030</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Bulan Permintaan *</label>
+            <select id="fBulan" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
+              <option value="0">Januari</option>
+              <option value="1">Februari</option>
+              <option value="2">Maret</option>
+              <option value="3">April</option>
+              <option value="4">Mei</option>
+              <option value="5">Juni</option>
+              <option value="6">Juli</option>
+              <option value="7">Agustus</option>
+              <option value="8">September</option>
+              <option value="9">Oktober</option>
+              <option value="10">November</option>
+              <option value="11">Desember</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Bank</label>
+            <input type="text" id="fBank" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">No. Rekening / VA *</label>
+            <input type="text" id="fRekening" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Dari</label>
+            <input type="text" id="fDari" value="Bendahara Pengeluaran" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Kepada</label>
+            <input type="text" id="fKepada" value="Pejabat Pengelola Keuangan (PPK) / Kepala Puskesmas Pekalangan" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <!-- RINCIAN TABLE -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-800">Rincian Permintaan Dana</h3>
+            <button type="button" onclick="addItemRow()" class="inline-flex items-center gap-1.5 text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 px-3 py-1.5 rounded-lg border border-emerald-200 transition">
+              <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Tambah Baris
+            </button>
+          </div>
+          <div class="overflow-x-auto border border-slate-200 rounded-lg">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 text-xs uppercase text-slate-600 border-b border-slate-200">
+                <tr>
+                  <th class="px-3 py-2.5 w-10 text-center">No</th>
+                  <th class="px-3 py-2.5">Uraian</th>
+                  <th class="px-3 py-2.5 w-44">Jumlah (Rp)</th>
+                  <th class="px-3 py-2.5 w-52">Keterangan</th>
+                  <th class="px-3 py-2.5 w-12 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="itemsContainer" class="divide-y divide-slate-100"></tbody>
+              <tfoot class="bg-emerald-50/70 font-bold text-slate-800 border-t border-slate-200">
+                <tr>
+                  <td colspan="2" class="px-3 py-3 text-right">JUMLAH TOTAL</td>
+                  <td class="px-3 py-3 text-emerald-800 font-mono" id="formTotalDisplay">Rp 0</td>
+                  <td colspan="2"></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-lg p-3">
+            <span class="text-xs font-semibold text-slate-500 uppercase">Terbilang Otomatis:</span>
+            <p id="formTerbilangDisplay" class="text-sm font-medium italic text-slate-800 mt-0.5">Nol Rupiah</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-slate-100">
+          <button type="button" onclick="resetForm()" class="px-4 py-2 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">Reset</button>
+          <button type="submit" class="inline-flex items-center gap-2 px-5 py-2 text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg shadow-sm transition">
+            <i data-lucide="save" class="w-4 h-4"></i> Simpan S-PPD
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- RIWAYAT TAB -->
+    <section id="tab-riwayat" class="hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-slate-800">Riwayat & Arsip S-PPD (<span id="riwayatYearLabel">2027</span>)</h2>
+          <p class="text-sm text-slate-500">Daftar seluruh pengajuan pencairan dana per tahun anggaran.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <input type="text" id="searchInput" oninput="renderHistory()" placeholder="Cari nomor surat / uraian..." class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 w-full sm:w-64" />
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-xs uppercase text-slate-600 border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-3">Nomor Surat</th>
+                <th class="px-4 py-3">Tanggal / Bulan</th>
+                <th class="px-4 py-3 text-right">Diminta</th>
+                <th class="px-4 py-3 text-right">Dibayarkan</th>
+                <th class="px-4 py-3 text-center">Status Verifikasi</th>
+                <th class="px-4 py-3 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VERIFIKASI KEPALA PUSKESMAS TAB (PIN PROTECTED) -->
+    <section id="tab-verifikasi" class="hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full mb-1">
+            <i data-lucide="lock-open" class="w-3 h-3"></i> Mode Kepala Puskesmas Terbuka
+          </div>
+          <h2 class="text-xl font-bold text-slate-800">Verifikasi Kepala Puskesmas (<span id="verifYearLabel">2027</span>)</h2>
+          <p class="text-sm text-slate-500">Tinjau pengajuan S-PPD, tentukan jumlah yang dibayarkan, dan berikan persetujuan.</p>
+        </div>
+        <button onclick="lockAndExit('dashboard')" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 bg-white border border-slate-300 px-3 py-2 rounded-lg shadow-sm">
+          <i data-lucide="lock" class="w-3.5 h-3.5"></i> Kunci & Keluar
+        </button>
+      </div>
+
+      <div id="verifikasiList" class="space-y-4"></div>
+    </section>
+
+    <!-- PENGATURAN TAB (PIN PROTECTED) -->
+    <section id="tab-pengaturan" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-slate-800">Pengaturan Instansi & Kode Akses</h2>
+          <p class="text-sm text-slate-500">Perbarui kop surat, rekening default, pejabat penandatangan, serta PIN akses.</p>
+        </div>
+        <button onclick="lockAndExit('dashboard')" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 bg-white border border-slate-300 px-3 py-2 rounded-lg shadow-sm">
+          <i data-lucide="lock" class="w-3.5 h-3.5"></i> Kunci & Keluar
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <form id="settingsForm" onsubmit="saveSettings(event)" class="lg:col-span-2 bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+          <h3 class="text-sm font-bold text-slate-800 border-b border-slate-100 pb-2">Identitas Instansi & Rekening</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Pemerintah Daerah</label>
+              <input type="text" id="sPemda" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Dinas</label>
+              <input type="text" id="sDinas" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Puskesmas</label>
+              <input type="text" id="sPuskesmas" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Alamat Lengkap</label>
+              <input type="text" id="sAlamat" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Telepon</label>
+              <input type="text" id="sTelepon" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
+              <input type="text" id="sEmail" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Bank Default</label>
+              <input type="text" id="sBank" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">No. Rekening / VA Default</label>
+              <input type="text" id="sRekening" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono" />
+            </div>
+          </div>
+
+          <h3 class="text-sm font-bold text-slate-800 border-b border-slate-100 pb-2 pt-3">Pejabat Penandatangan</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Jabatan Kepala Puskesmas</label>
+              <input type="text" id="sJabatanKapusk" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Kepala Puskesmas</label>
+              <input type="text" id="sNamaKapusk" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">NIP Kepala Puskesmas</label>
+              <input type="text" id="sNipKapusk" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Bendahara Pengeluaran</label>
+              <input type="text" id="sNamaBendahara" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">NIP Bendahara Pengeluaran</label>
+              <input type="text" id="sNipBendahara" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+            </div>
+          </div>
+
+          <div class="pt-2 flex justify-end">
+            <button type="submit" class="inline-flex items-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold px-5 py-2 rounded-lg shadow-sm">
+              <i data-lucide="save" class="w-4 h-4"></i> Simpan Pengaturan
+            </button>
+          </div>
+        </form>
+
+        <div class="space-y-6">
+          <form onsubmit="changePin(event)" class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-3">
+            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <i data-lucide="key-round" class="w-4 h-4 text-emerald-700"></i> Ubah Kode Akses (PIN)
+            </h3>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">PIN Lama</label>
+              <input type="password" id="oldPin" inputmode="numeric" required placeholder="Masukkan PIN saat ini" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">PIN Baru</label>
+              <input type="password" id="newPin" inputmode="numeric" required placeholder="Masukkan PIN baru" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+            </div>
+            <button type="submit" class="w-full bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold py-2 rounded-lg">
+              Perbarui PIN
+            </button>
+          </form>
+
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-3">
+            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <i data-lucide="database" class="w-4 h-4 text-emerald-700"></i> Cadangan & Pemulihan Data
+            </h3>
+            <button type="button" onclick="exportBackup()" class="w-full inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold py-2 rounded-lg">
+              <i data-lucide="download" class="w-4 h-4"></i> Unduh Backup (JSON)
+            </button>
+            <label class="w-full inline-flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold py-2 rounded-lg cursor-pointer">
+              <i data-lucide="upload" class="w-4 h-4"></i> Pulihkan dari JSON
+              <input type="file" accept=".json" onchange="importBackup(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PIN MODAL (NO DEFAULT PIN HINT) -->
+  <div id="pinModal" class="no-print fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2 text-emerald-800">
+          <i data-lucide="lock" class="w-5 h-5"></i>
+          <h3 id="pinModalTitle" class="text-base font-bold">Kode Akses Diperlukan</h3>
+        </div>
+        <button onclick="closePinModal()" class="text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p id="pinModalDesc" class="text-xs text-slate-500">Masukkan Kode Akses untuk membuka menu ini.</p>
+      <form onsubmit="submitPinModal(event)" class="space-y-3">
+        <input type="password" id="pinModalInput" inputmode="numeric" autocomplete="off" required placeholder="Masukkan Kode Akses / PIN" class="w-full px-4 py-2.5 text-center tracking-widest text-lg border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <p id="pinErrorMsg" class="text-xs text-red-600 font-medium hidden"></p>
+        <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-xl transition">
+          Buka Akses
+        </button>
+      </form>
     </div>
+  </div>
 
-    <!-- ================= LOGIKA JAVASCRIPT ================= -->
-    <script>
-        const STORAGE_KEY_RECORDS = 'sppd_pekalangan_records_v1';
-        const STORAGE_KEY_SETTINGS = 'sppd_pekalangan_settings_v1';
-        const AVAILABLE_YEARS = ['2027', '2028', '2029', '2030'];
-        const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  <!-- PRINT PREVIEW OVERLAY & A4 DOCUMENT -->
+  <div id="printModal" class="fixed inset-0 bg-slate-900/70 z-50 hidden overflow-y-auto p-4 sm:p-6">
+    <div class="max-w-4xl mx-auto">
+      <div class="no-print flex items-center justify-between bg-slate-800 text-white px-4 py-3 rounded-t-xl">
+        <span class="text-sm font-semibold flex items-center gap-2">
+          <i data-lucide="printer" class="w-4 h-4"></i> Pratinjau Cetak Resmi A4
+        </span>
+        <div class="flex items-center gap-2">
+          <button onclick="window.print()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg inline-flex items-center gap-1.5">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak / Simpan PDF
+          </button>
+          <button onclick="closePrintModal()" class="bg-slate-600 hover:bg-slate-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">
+            Tutup
+          </button>
+        </div>
+      </div>
 
-        let selectedYear = '2027';
+      <div id="printArea" class="bg-white p-8 sm:p-10 shadow-xl serif-doc text-black text-[13px] leading-snug rounded-b-xl">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
 
-        const DEFAULT_SETTINGS = {
-            pemda: 'PEMERINTAH KOTA CIREBON',
-            dinas: 'DINAS KESEHATAN',
-            unit: 'PUSKESMAS PEKALANGAN',
-            alamat: 'Jl. Pekalangan Gang Kyai Madrais No. 40, Cirebon 45118',
-            kontak: 'Telepon (0231) 8308519 Email: puskesmaspekalangan@gmail.com',
-            bank: 'Bank Jabar Banten',
-            rekening: '0115847090001',
-            direktur: 'dr.Hj.Erlina, M.H',
-            nipDirektur: 'Nip. 19750510 200604 2 024',
-            bendahara: 'Sri Maryati, Am.Kep',
-            nipBendahara: 'Nip. 19791228 200902 2 001',
-            pin: '1234'
-        };
+  <script>
+    const MONTHS = [
+      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+    ];
 
-        let settings = {};
-        let records = [];
-        let monthlyChartInstance = null;
-        let isSettingsUnlocked = false;
-        let confirmCallback = null;
+    const STORAGE_KEYS = {
+      RECORDS: 'sppd_pekalangan_records_v2',
+      SETTINGS: 'sppd_pekalangan_settings_v2',
+      PIN: 'sppd_pekalangan_pin_v2'
+    };
 
-        // ================= INISIALISASI =================
-        function initApp() {
-            loadData();
-            applySettingsToUI();
-            const today = new Date().toISOString().split('T')[0];
-            document.getElementById('f-tanggal').value = today;
-            document.getElementById('f-bulan').value = new Date().getMonth();
-            document.getElementById('global-year-select').value = selectedYear;
-            updateYearLabels();
-            resetForm();
-            renderDashboard();
-            renderHistory();
-            lucide.createIcons();
+    const DEFAULT_SETTINGS = {
+      pemda: 'PEMERINTAH KOTA CIREBON',
+      dinas: 'DINAS KESEHATAN',
+      puskesmas: 'PUSKESMAS PEKALANGAN',
+      alamat: 'Jl. Pekalangan Gang Kyai Madrais No. 40, Cirebon 45118',
+      telepon: '(0231) 8308519',
+      email: 'puskesmaspekalangan@gmail.com',
+      bank: 'Bank Jabar Banten',
+      rekening: '0115847090001',
+      jabatanKapusk: 'Direktur BLUD Puskesmas Pekalangan',
+      namaKapusk: 'dr.Hj.Erlina, M.H',
+      nipKapusk: '19750510 200604 2 024',
+      namaBendahara: 'Sri Maryati, Am.Kep',
+      nipBendahara: '19791228 200902 2 001'
+    };
+
+    let selectedYear = '2027';
+    let monthlyChart = null;
+    let pendingTargetTab = null;
+
+    function getSettings() {
+      try {
+        return { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || '{}') };
+      } catch {
+        return { ...DEFAULT_SETTINGS };
+      }
+    }
+
+    function getRecords() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.RECORDS) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function saveRecords(records) {
+      localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(records));
+    }
+
+    function getRecordsByYear(year) {
+      return getRecords().filter(r => String(r.tahun) === String(year));
+    }
+
+    function formatRupiah(num) {
+      const n = Number(num) || 0;
+      return 'Rp ' + n.toLocaleString('id-ID');
+    }
+
+    function terbilang(angka) {
+      angka = Math.floor(Math.abs(Number(angka) || 0));
+      if (angka === 0) return 'Nol Rupiah';
+      const satuan = ['', 'Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan', 'Sembilan', 'Sepuluh', 'Sebelas'];
+      function convert(n) {
+        if (n < 12) return ' ' + satuan[n];
+        if (n < 20) return convert(n - 10) + ' Belas';
+        if (n < 100) return convert(Math.floor(n / 10)) + ' Puluh' + convert(n % 10);
+        if (n < 200) return ' Seratus' + convert(n - 100);
+        if (n < 1000) return convert(Math.floor(n / 100)) + ' Ratus' + convert(n % 100);
+        if (n < 2000) return ' Seribu' + convert(n - 1000);
+        if (n < 1000000) return convert(Math.floor(n / 1000)) + ' Ribu' + convert(n % 1000);
+        if (n < 1000000000) return convert(Math.floor(n / 1000000)) + ' Juta' + convert(n % 1000000);
+        if (n < 1000000000000) return convert(Math.floor(n / 1000000000)) + ' Miliar' + convert(n % 1000000000);
+        return convert(Math.floor(n / 1000000000000)) + ' Triliun' + convert(n % 1000000000000);
+      }
+      return convert(angka).replace(/\s+/g, ' ').trim() + ' Rupiah';
+    }
+
+    function formatTanggalIndo(dateStr) {
+      if (!dateStr) return '-';
+      const d = new Date(dateStr + 'T00:00:00');
+      if (isNaN(d.getTime())) return dateStr;
+      return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+    }
+
+    // NAVIGATION
+    function switchTab(tabName) {
+      document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById('tab-' + tabName);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.className = 'nav-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition bg-white text-emerald-900 shadow-sm';
+        } else {
+          btn.className = 'nav-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition text-emerald-100 hover:bg-emerald-700/70';
         }
+      });
 
-        function changeSelectedYear(year) {
-            selectedYear = AVAILABLE_YEARS.includes(String(year)) ? String(year) : '2027';
-            document.getElementById('global-year-select').value = selectedYear;
-            updateYearLabels();
-            renderDashboard();
-            renderHistory();
-            lucide.createIcons();
-        }
+      if (tabName === 'dashboard') renderDashboard();
+      if (tabName === 'riwayat') renderHistory();
+      if (tabName === 'verifikasi') renderVerifikasi();
+      if (tabName === 'pengaturan') loadSettingsForm();
+      lucide.createIcons();
+    }
 
-        function updateYearLabels() {
-            document.getElementById('sidebar-year-label').textContent = `Kota Cirebon • ${selectedYear}`;
-            document.getElementById('stat-label-total').textContent = `Total Permintaan ${selectedYear}`;
-            document.getElementById('chart-subtitle').textContent = `Perbandingan permintaan dana Januari – Desember ${selectedYear}`;
-            document.getElementById('chart-year-badge').textContent = `TA ${selectedYear}`;
-            document.getElementById('recap-title').textContent = `Rekapitulasi 12 Bulan (${selectedYear})`;
-        }
+    function lockAndExit(tabName) {
+      switchTab(tabName);
+    }
 
-        function getRecordsByYear() {
-            return records.filter(r => String(r.periode || '2027') === String(selectedYear));
-        }
+    // PIN PROTECTION (NO DEFAULT PIN SHOWN OR HARDCODED HINT)
+    function openProtectedMenu(targetTab) {
+      pendingTargetTab = targetTab;
+      const savedPin = localStorage.getItem(STORAGE_KEYS.PIN);
+      const modal = document.getElementById('pinModal');
+      const title = document.getElementById('pinModalTitle');
+      const desc = document.getElementById('pinModalDesc');
+      const input = document.getElementById('pinModalInput');
+      const err = document.getElementById('pinErrorMsg');
 
-        function loadData() {
-            try {
-                const s = localStorage.getItem(STORAGE_KEY_SETTINGS);
-                settings = s ? { ...DEFAULT_SETTINGS, ...JSON.parse(s) } : { ...DEFAULT_SETTINGS };
-            } catch (e) {
-                settings = { ...DEFAULT_SETTINGS };
+      err.classList.add('hidden');
+      input.value = '';
+
+      if (!savedPin) {
+        title.textContent = 'Buat Kode Akses (PIN)';
+        desc.textContent = 'Belum ada Kode Akses tersimpan. Buat PIN baru untuk mengunci menu Verifikasi dan Pengaturan.';
+        input.placeholder = 'Buat PIN Baru';
+      } else {
+        title.textContent = targetTab === 'verifikasi' ? 'Akses Verifikasi Kepala Puskesmas' : 'Akses Pengaturan';
+        desc.textContent = 'Masukkan Kode Akses / PIN untuk melanjutkan.';
+        input.placeholder = 'Masukkan Kode Akses / PIN';
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => input.focus(), 100);
+    }
+
+    function closePinModal() {
+      const modal = document.getElementById('pinModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      pendingTargetTab = null;
+    }
+
+    function submitPinModal(e) {
+      e.preventDefault();
+      const inputVal = document.getElementById('pinModalInput').value.trim();
+      const err = document.getElementById('pinErrorMsg');
+      const savedPin = localStorage.getItem(STORAGE_KEYS.PIN);
+
+      if (!inputVal) {
+        err.textContent = 'Kode Akses tidak boleh kosong.';
+        err.classList.remove('hidden');
+        return;
+      }
+
+      if (!savedPin) {
+        localStorage.setItem(STORAGE_KEYS.PIN, inputVal);
+        const target = pendingTargetTab;
+        closePinModal();
+        switchTab(target);
+        return;
+      }
+
+      if (inputVal === savedPin) {
+        const target = pendingTargetTab;
+        closePinModal();
+        switchTab(target);
+      } else {
+        err.textContent = 'Kode Akses salah. Silakan coba lagi.';
+        err.classList.remove('hidden');
+        document.getElementById('pinModalInput').value = '';
+        document.getElementById('pinModalInput').focus();
+      }
+    }
+
+    function changeGlobalYear(year) {
+      selectedYear = year;
+      document.getElementById('dashYearLabel').textContent = year;
+      document.getElementById('riwayatYearLabel').textContent = year;
+      document.getElementById('verifYearLabel').textContent = year;
+      renderDashboard();
+      renderHistory();
+      renderVerifikasi();
+    }
+
+    // DASHBOARD
+    function renderDashboard() {
+      const records = getRecordsByYear(selectedYear);
+      const totalDiminta = records.reduce((s, r) => s + (Number(r.total) || 0), 0);
+      const totalDibayar = records.reduce((s, r) => s + (r.status === 'Disetujui' ? (Number(r.jumlahDibayar) || 0) : 0), 0);
+      const menunggu = records.filter(r => !r.status || r.status === 'Menunggu').length;
+
+      const monthlyTotals = Array(12).fill(0);
+      records.forEach(r => {
+        const m = parseInt(r.bulan, 10);
+        if (m >= 0 && m < 12) monthlyTotals[m] += Number(r.total) || 0;
+      });
+
+      let maxVal = 0;
+      let maxIdx = -1;
+      monthlyTotals.forEach((v, i) => {
+        if (v > maxVal) { maxVal = v; maxIdx = i; }
+      });
+
+      document.getElementById('kpiTotalDiminta').textContent = formatRupiah(totalDiminta);
+      document.getElementById('kpiTotalDibayar').textContent = formatRupiah(totalDibayar);
+      document.getElementById('kpiJumlahSurat').textContent = records.length + ' Surat';
+      document.getElementById('kpiMenungguLabel').textContent = menunggu + ' menunggu verifikasi';
+      document.getElementById('kpiBulanTertinggi').textContent = maxIdx >= 0 ? MONTHS[maxIdx] : '-';
+      document.getElementById('kpiNilaiTertinggi').textContent = formatRupiah(maxVal);
+
+      const recapList = document.getElementById('monthlyRecapList');
+      recapList.innerHTML = MONTHS.map((m, i) => `
+        <div class="flex items-center justify-between py-2">
+          <span class="font-medium text-slate-700">${m}</span>
+          <span class="font-mono font-semibold ${monthlyTotals[i] > 0 ? 'text-emerald-700' : 'text-slate-400'}">${formatRupiah(monthlyTotals[i])}</span>
+        </div>
+      `).join('');
+
+      const ctx = document.getElementById('monthlyChart').getContext('2d');
+      if (monthlyChart) monthlyChart.destroy();
+      monthlyChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: MONTHS.map(m => m.slice(0, 3)),
+          datasets: [{
+            label: 'Total Permintaan (Rp)',
+            data: monthlyTotals,
+            backgroundColor: '#059669',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                callback: value => 'Rp ' + (value / 1000000).toLocaleString('id-ID') + ' jt'
+              }
             }
-            try {
-                const r = localStorage.getItem(STORAGE_KEY_RECORDS);
-                records = r ? JSON.parse(r) : [];
-            } catch (e) {
-                records = [];
-            }
+          }
         }
+      });
+    }
 
-        function persistRecords() {
-            localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(records));
-            document.getElementById('badge-count').textContent = getRecordsByYear().length;
+    // FORM S-PPD
+    function openNewForm() {
+      resetForm();
+      document.getElementById('formHeading').textContent = 'Buat Surat Permintaan Pencairan Dana (S-PPD)';
+      switchTab('form');
+    }
+
+    function resetForm() {
+      const s = getSettings();
+      document.getElementById('editRecordId').value = '';
+      document.getElementById('fNomor').value = '';
+      document.getElementById('fTanggal').value = `${selectedYear}-01-15`;
+      document.getElementById('fTahun').value = selectedYear;
+      document.getElementById('fBulan').value = '0';
+      document.getElementById('fBank').value = s.bank;
+      document.getElementById('fRekening').value = s.rekening;
+      document.getElementById('fDari').value = 'Bendahara Pengeluaran';
+      document.getElementById('fKepada').value = 'Pejabat Pengelola Keuangan (PPK) / Kepala Puskesmas Pekalangan';
+      document.getElementById('itemsContainer').innerHTML = '';
+      addItemRow('', '', '');
+      updateFormTotal();
+    }
+
+    function addItemRow(uraian = '', jumlah = '', keterangan = '') {
+      const tbody = document.getElementById('itemsContainer');
+      const tr = document.createElement('tr');
+      tr.className = 'item-row';
+      tr.innerHTML = `
+        <td class="px-3 py-2 text-center text-xs text-slate-500 row-num"></td>
+        <td class="px-3 py-2">
+          <input type="text" class="item-uraian w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-md" placeholder="Uraian kegiatan/belanja" value="${uraian.replace(/"/g, '&quot;')}" required />
+        </td>
+        <td class="px-3 py-2">
+          <input type="number" min="0" class="item-jumlah w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-md font-mono text-right" placeholder="0" value="${jumlah}" oninput="updateFormTotal()" required />
+        </td>
+        <td class="px-3 py-2">
+          <input type="text" class="item-ket w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-md" placeholder="Keterangan" value="${keterangan.replace(/"/g, '&quot;')}" />
+        </td>
+        <td class="px-3 py-2 text-center">
+          <button type="button" onclick="removeItemRow(this)" class="text-red-500 hover:text-red-700 p-1">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+      renumberRows();
+      lucide.createIcons();
+    }
+
+    function removeItemRow(btn) {
+      const rows = document.querySelectorAll('#itemsContainer .item-row');
+      if (rows.length <= 1) return;
+      btn.closest('tr').remove();
+      renumberRows();
+      updateFormTotal();
+    }
+
+    function renumberRows() {
+      document.querySelectorAll('#itemsContainer .row-num').forEach((el, idx) => {
+        el.textContent = idx + 1;
+      });
+    }
+
+    function updateFormTotal() {
+      let total = 0;
+      document.querySelectorAll('#itemsContainer .item-jumlah').forEach(inp => {
+        total += Number(inp.value) || 0;
+      });
+      document.getElementById('formTotalDisplay').textContent = formatRupiah(total);
+      document.getElementById('formTerbilangDisplay').textContent = terbilang(total);
+      return total;
+    }
+
+    function saveSppd(e) {
+      e.preventDefault();
+      const id = document.getElementById('editRecordId').value || ('SPPD-' + Date.now());
+      const items = [];
+      document.querySelectorAll('#itemsContainer .item-row').forEach(row => {
+        items.push({
+          uraian: row.querySelector('.item-uraian').value.trim(),
+          jumlah: Number(row.querySelector('.item-jumlah').value) || 0,
+          keterangan: row.querySelector('.item-ket').value.trim()
+        });
+      });
+
+      const total = items.reduce((s, it) => s + it.jumlah, 0);
+      const records = getRecords();
+      const existingIdx = records.findIndex(r => r.id === id);
+
+      const recordObj = {
+        id,
+        nomor: document.getElementById('fNomor').value.trim(),
+        tanggal: document.getElementById('fTanggal').value,
+        tahun: document.getElementById('fTahun').value,
+        bulan: document.getElementById('fBulan').value,
+        bank: document.getElementById('fBank').value.trim(),
+        rekening: document.getElementById('fRekening').value.trim(),
+        dari: document.getElementById('fDari').value.trim(),
+        kepada: document.getElementById('fKepada').value.trim(),
+        items,
+        total,
+        status: existingIdx >= 0 ? (records[existingIdx].status || 'Menunggu') : 'Menunggu',
+        jumlahDibayar: existingIdx >= 0 ? (records[existingIdx].jumlahDibayar || 0) : 0,
+        catatanKapusk: existingIdx >= 0 ? (records[existingIdx].catatanKapusk || '') : '',
+        updatedAt: new Date().toISOString()
+      };
+
+      if (existingIdx >= 0) {
+        records[existingIdx] = recordObj;
+      } else {
+        records.unshift(recordObj);
+      }
+
+      saveRecords(records);
+      selectedYear = recordObj.tahun;
+      document.getElementById('globalYear').value = selectedYear;
+      alert('Data S-PPD berhasil disimpan.');
+      switchTab('riwayat');
+    }
+
+    function editRecord(id) {
+      const r = getRecords().find(x => x.id === id);
+      if (!r) return;
+      document.getElementById('formHeading').textContent = 'Edit Surat Permintaan Pencairan Dana (S-PPD)';
+      document.getElementById('editRecordId').value = r.id;
+      document.getElementById('fNomor').value = r.nomor;
+      document.getElementById('fTanggal').value = r.tanggal;
+      document.getElementById('fTahun').value = r.tahun;
+      document.getElementById('fBulan').value = r.bulan;
+      document.getElementById('fBank').value = r.bank;
+      document.getElementById('fRekening').value = r.rekening;
+      document.getElementById('fDari').value = r.dari || 'Bendahara Pengeluaran';
+      document.getElementById('fKepada').value = r.kepada || 'Pejabat Pengelola Keuangan (PPK) / Kepala Puskesmas Pekalangan';
+      document.getElementById('itemsContainer').innerHTML = '';
+      (r.items || []).forEach(it => addItemRow(it.uraian, it.jumlah, it.keterangan));
+      updateFormTotal();
+      switchTab('form');
+    }
+
+    function deleteRecord(id) {
+      if (!confirm('Hapus data S-PPD ini secara permanen?')) return;
+      saveRecords(getRecords().filter(r => r.id !== id));
+      renderHistory();
+      renderDashboard();
+      renderVerifikasi();
+    }
+
+    // HISTORY
+    function statusBadge(status) {
+      if (status === 'Disetujui') return '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Disetujui</span>';
+      if (status === 'Ditolak') return '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-800">Ditolak</span>';
+      return '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Menunggu</span>';
+    }
+
+    function renderHistory() {
+      document.getElementById('riwayatYearLabel').textContent = selectedYear;
+      const q = (document.getElementById('searchInput').value || '').toLowerCase();
+      const records = getRecordsByYear(selectedYear).filter(r =>
+        (r.nomor || '').toLowerCase().includes(q) ||
+        (r.items || []).some(it => (it.uraian || '').toLowerCase().includes(q))
+      );
+
+      const tbody = document.getElementById('historyTableBody');
+      if (records.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">Belum ada data S-PPD untuk tahun ${selectedYear}.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = records.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3 font-semibold text-slate-800">${r.nomor}</td>
+          <td class="px-4 py-3 text-xs text-slate-600">
+            <div>${formatTanggalIndo(r.tanggal)}</div>
+            <div class="text-slate-400">${MONTHS[parseInt(r.bulan, 10)] || '-'} ${r.tahun}</div>
+          </td>
+          <td class="px-4 py-3 text-right font-mono font-semibold text-slate-800">${formatRupiah(r.total)}</td>
+          <td class="px-4 py-3 text-right font-mono font-semibold text-emerald-700">${r.status === 'Disetujui' ? formatRupiah(r.jumlahDibayar) : '-'}</td>
+          <td class="px-4 py-3 text-center">${statusBadge(r.status)}</td>
+          <td class="px-4 py-3">
+            <div class="flex items-center justify-center gap-1.5">
+              <button onclick="openPrint('${r.id}')" title="Cetak A4" class="p-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100"><i data-lucide="printer" class="w-4 h-4"></i></button>
+              <button onclick="editRecord('${r.id}')" title="Edit" class="p-1.5 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+              <button onclick="deleteRecord('${r.id}')" title="Hapus" class="p-1.5 rounded-lg bg-red-50 text-red-700 hover:bg-red-100"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    // VERIFIKASI KEPALA PUSKESMAS
+    function renderVerifikasi() {
+      document.getElementById('verifYearLabel').textContent = selectedYear;
+      const records = getRecordsByYear(selectedYear);
+      const container = document.getElementById('verifikasiList');
+
+      if (records.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-xl border border-slate-200 p-8 text-center text-slate-400">Tidak ada pengajuan S-PPD pada tahun ${selectedYear} untuk diverifikasi.</div>`;
+        return;
+      }
+
+      container.innerHTML = records.map(r => `
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h3 class="text-base font-bold text-slate-800">${r.nomor}</h3>
+                ${statusBadge(r.status)}
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">${formatTanggalIndo(r.tanggal)} • Bulan ${MONTHS[parseInt(r.bulan, 10)] || '-'} ${r.tahun} • Rek: ${r.bank} (${r.rekening})</p>
+            </div>
+            <div class="text-left sm:text-right">
+              <span class="text-xs text-slate-500">Jumlah Diminta</span>
+              <p class="text-lg font-bold font-mono text-emerald-700">${formatRupiah(r.total)}</p>
+            </div>
+          </div>
+
+          <div class="text-xs text-slate-600 space-y-1 bg-slate-50 p-3 rounded-lg">
+            ${(r.items || []).map((it, idx) => `
+              <div class="flex justify-between gap-4">
+                <span>${idx + 1}. ${it.uraian} ${it.keterangan ? `<em class="text-slate-400">(${it.keterangan})</em>` : ''}</span>
+                <span class="font-mono font-semibold whitespace-nowrap">${formatRupiah(it.jumlah)}</span>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Jumlah yang Dibayarkan (Rp)</label>
+              <input type="number" id="vBayar-${r.id}" value="${r.jumlahDibayar || r.total}" min="0" class="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg" />
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Kepala Puskesmas</label>
+              <input type="text" id="vCatatan-${r.id}" value="${(r.catatanKapusk || '').replace(/"/g, '&quot;')}" placeholder="Contoh: Disetujui sesuai pagu bulan ini" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-end gap-2">
+            <button onclick="openPrint('${r.id}')" class="px-3 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg inline-flex items-center gap-1">
+              <i data-lucide="printer" class="w-3.5 h-3.5"></i> Lihat Cetak A4
+            </button>
+            <button onclick="setVerifikasi('${r.id}', 'Ditolak')" class="px-3.5 py-1.5 text-xs font-semibold bg-red-600 hover:bg-red-700 text-white rounded-lg inline-flex items-center gap-1">
+              <i data-lucide="x-circle" class="w-3.5 h-3.5"></i> Tolak
+            </button>
+            <button onclick="setVerifikasi('${r.id}', 'Disetujui')" class="px-4 py-1.5 text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg inline-flex items-center gap-1">
+              <i data-lucide="check-circle" class="w-3.5 h-3.5"></i> Setujui Pencairan
+            </button>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function setVerifikasi(id, status) {
+      const records = getRecords();
+      const idx = records.findIndex(r => r.id === id);
+      if (idx < 0) return;
+
+      const bayarVal = Number(document.getElementById('vBayar-' + id).value) || 0;
+      const catatanVal = document.getElementById('vCatatan-' + id).value.trim();
+
+      records[idx].status = status;
+      records[idx].jumlahDibayar = status === 'Disetujui' ? bayarVal : 0;
+      records[idx].catatanKapusk = catatanVal;
+      records[idx].verifiedAt = new Date().toISOString();
+
+      saveRecords(records);
+      renderVerifikasi();
+      renderDashboard();
+      alert(`Pengajuan ${records[idx].nomor} berhasil ditandai: ${status}.`);
+    }
+
+    // PRINT VIEW A4
+    function openPrint(id) {
+      const r = getRecords().find(x => x.id === id);
+      if (!r) return;
+      const s = getSettings();
+      const dibayarkan = r.status === 'Disetujui' ? (Number(r.jumlahDibayar) || 0) : 0;
+      const nominalTerbilang = r.status === 'Disetujui' && dibayarkan > 0 ? terbilang(dibayarkan) : terbilang(r.total);
+
+      const rowsHtml = (r.items || []).map((it, i) => `
+        <tr>
+          <td class="border border-black px-2 py-1 text-center">${i + 1}</td>
+          <td class="border border-black px-2 py-1">${it.uraian}</td>
+          <td class="border border-black px-2 py-1 text-right font-mono">${formatRupiah(it.jumlah)}</td>
+          <td class="border border-black px-2 py-1">${it.keterangan || ''}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('printArea').innerHTML = `
+        <table class="w-full kop-table pb-3 mb-4">
+          <tr>
+            <td class="w-20 align-middle pb-2">
+              <svg viewBox="0 0 64 64" class="w-16 h-16" xmlns="http://www.w3.org/2000/svg">
+                <path d="M8 6 H56 V32 C56 48 32 58 32 58 C32 58 8 48 8 32 Z" fill="#facc15" stroke="#000" stroke-width="2.5"/>
+                <path d="M10 34 H54 C53 47 32 55.5 32 55.5 C32 55.5 11 47 10 34 Z" fill="#0284c7"/>
+                <path d="M14 40 Q23 36 32 40 T50 40" fill="none" stroke="#fff" stroke-width="2.5"/>
+                <path d="M17 46 Q24.5 42 32 46 T47 46" fill="none" stroke="#fff" stroke-width="2.5"/>
+                <ellipse cx="32" cy="20" rx="8" ry="10" fill="#16a34a" stroke="#000" stroke-width="2"/>
+                <circle cx="32" cy="18" r="2" fill="#fff"/>
+              </svg>
+            </td>
+            <td class="text-center pb-2 pr-12">
+              <div class="text-sm font-bold tracking-wide">${s.pemda}</div>
+              <div class="text-base font-bold tracking-wide">${s.dinas}</div>
+              <div class="text-lg font-extrabold tracking-wide">${s.puskesmas}</div>
+              <div class="text-[11px]">${s.alamat} &nbsp; Telepon ${s.telepon}</div>
+              <div class="text-[11px]">Email: ${s.email}</div>
+            </td>
+          </tr>
+        </table>
+
+        <div class="text-center font-bold text-base underline mb-4">SURAT PERMINTAAN PENCAIRAN DANA</div>
+
+        <table class="w-full mb-3 text-[12.5px]">
+          <tr>
+            <td class="w-1/2 align-top">
+              <table class="w-full">
+                <tr><td class="w-24">Nomor</td><td>: ${r.nomor}</td></tr>
+                <tr><td>Tanggal</td><td>: ${formatTanggalIndo(r.tanggal)}</td></tr>
+              </table>
+            </td>
+            <td class="w-1/2 align-top">
+              <table class="w-full">
+                <tr><td class="w-24">Dari</td><td>: ${r.dari}</td></tr>
+                <tr><td>Periode</td><td>: ${MONTHS[parseInt(r.bulan, 10)] || ''} ${r.tahun}</td></tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+
+        <div class="border border-black p-2.5 mb-3 text-[12.5px]">
+          <div class="font-semibold mb-1">Hendaklah mencairkan/memindahbukukan dari Bank Rekening:</div>
+          <table class="w-full">
+            <tr><td class="w-40">Bank</td><td>: ${r.bank}</td></tr>
+            <tr><td>No. Rekening / VA</td><td>: <span class="font-mono font-bold">${r.rekening}</span></td></tr>
+            <tr><td>Sebesar</td><td>: <strong>${formatRupiah(r.total)}</strong></td></tr>
+            <tr><td>Kepada</td><td>: ${r.kepada}</td></tr>
+          </table>
+        </div>
+
+        <table class="w-full print-table border border-black border-collapse mb-4 text-[12.5px]">
+          <thead>
+            <tr class="bg-slate-100">
+              <th class="border border-black px-2 py-1.5 w-10 text-center">NO</th>
+              <th class="border border-black px-2 py-1.5 text-center">URAIAN</th>
+              <th class="border border-black px-2 py-1.5 w-36 text-center">JUMLAH</th>
+              <th class="border border-black px-2 py-1.5 w-44 text-center">KETERANGAN</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+          </tbody>
+          <tfoot>
+            <tr class="font-bold">
+              <td colspan="2" class="border border-black px-2 py-1.5 text-right">JUMLAH</td>
+              <td class="border border-black px-2 py-1.5 text-right font-mono">${formatRupiah(r.total)}</td>
+              <td class="border border-black px-2 py-1.5"></td>
+            </tr>
+          </tfoot>
+        </table>
+
+        <div class="border border-black p-2.5 mb-6 text-[12.5px]">
+          <div class="font-bold underline mb-1">S-PPD Yang Disetujui (Status: ${r.status || 'Menunggu'})</div>
+          <table class="w-full">
+            <tr><td class="w-44">Jumlah yang Diminta</td><td>: ${formatRupiah(r.total)}</td></tr>
+            <tr><td>Jumlah yang Dibayarkan</td><td>: ${r.status === 'Disetujui' ? formatRupiah(dibayarkan) : 'Rp -'}</td></tr>
+            <tr><td class="align-top">Uang Sejumlah</td><td class="italic font-semibold">: ${nominalTerbilang}</td></tr>
+            ${r.catatanKapusk ? `<tr><td class="align-top">Catatan Verifikasi</td><td>: ${r.catatanKapusk}</td></tr>` : ''}
+          </table>
+        </div>
+
+        <table class="w-full text-center text-[12.5px] mt-8">
+          <tr>
+            <td class="w-1/2 align-top">
+              <div>Mengetahui,</div>
+              <div class="font-semibold">${s.jabatanKapusk}</div>
+              <div class="h-16"></div>
+              <div class="font-bold underline">${s.namaKapusk}</div>
+              <div>NIP. ${s.nipKapusk}</div>
+            </td>
+            <td class="w-1/2 align-top">
+              <div>Cirebon, ${formatTanggalIndo(r.tanggal)}</div>
+              <div class="font-semibold">Bendahara Pengeluaran</div>
+              <div class="h-16"></div>
+              <div class="font-bold underline">${s.namaBendahara}</div>
+              <div>NIP. ${s.nipBendahara}</div>
+            </td>
+          </tr>
+        </table>
+      `;
+
+      document.getElementById('printModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closePrintModal() {
+      document.getElementById('printModal').classList.add('hidden');
+    }
+
+    // SETTINGS
+    function loadSettingsForm() {
+      const s = getSettings();
+      document.getElementById('sPemda').value = s.pemda;
+      document.getElementById('sDinas').value = s.dinas;
+      document.getElementById('sPuskesmas').value = s.puskesmas;
+      document.getElementById('sAlamat').value = s.alamat;
+      document.getElementById('sTelepon').value = s.telepon;
+      document.getElementById('sEmail').value = s.email;
+      document.getElementById('sBank').value = s.bank;
+      document.getElementById('sRekening').value = s.rekening;
+      document.getElementById('sJabatanKapusk').value = s.jabatanKapusk;
+      document.getElementById('sNamaKapusk').value = s.namaKapusk;
+      document.getElementById('sNipKapusk').value = s.nipKapusk;
+      document.getElementById('sNamaBendahara').value = s.namaBendahara;
+      document.getElementById('sNipBendahara').value = s.nipBendahara;
+    }
+
+    function saveSettings(e) {
+      e.preventDefault();
+      const s = {
+        pemda: document.getElementById('sPemda').value.trim(),
+        dinas: document.getElementById('sDinas').value.trim(),
+        puskesmas: document.getElementById('sPuskesmas').value.trim(),
+        alamat: document.getElementById('sAlamat').value.trim(),
+        telepon: document.getElementById('sTelepon').value.trim(),
+        email: document.getElementById('sEmail').value.trim(),
+        bank: document.getElementById('sBank').value.trim(),
+        rekening: document.getElementById('sRekening').value.trim(),
+        jabatanKapusk: document.getElementById('sJabatanKapusk').value.trim(),
+        namaKapusk: document.getElementById('sNamaKapusk').value.trim(),
+        nipKapusk: document.getElementById('sNipKapusk').value.trim(),
+        namaBendahara: document.getElementById('sNamaBendahara').value.trim(),
+        nipBendahara: document.getElementById('sNipBendahara').value.trim()
+      };
+      localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(s));
+      alert('Pengaturan instansi berhasil disimpan.');
+    }
+
+    function changePin(e) {
+      e.preventDefault();
+      const oldPin = document.getElementById('oldPin').value.trim();
+      const newPin = document.getElementById('newPin').value.trim();
+      const savedPin = localStorage.getItem(STORAGE_KEYS.PIN);
+
+      if (savedPin && oldPin !== savedPin) {
+        alert('PIN lama tidak sesuai.');
+        return;
+      }
+      if (!newPin) {
+        alert('PIN baru tidak boleh kosong.');
+        return;
+      }
+      localStorage.setItem(STORAGE_KEYS.PIN, newPin);
+      document.getElementById('oldPin').value = '';
+      document.getElementById('newPin').value = '';
+      alert('Kode Akses (PIN) berhasil diperbarui.');
+    }
+
+    function exportBackup() {
+      const payload = {
+        records: getRecords(),
+        settings: getSettings(),
+        exportedAt: new Date().toISOString()
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `backup-sppd-pekalangan-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (Array.isArray(data.records)) saveRecords(data.records);
+          if (data.settings) localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(data.settings));
+          renderDashboard();
+          renderHistory();
+          alert('Data backup berhasil dipulihkan.');
+        } catch {
+          alert('File backup tidak valid.');
         }
+      };
+      reader.readAsText(file);
+    }
 
-        function applySettingsToUI() {
-            document.getElementById('sidebar-bank').textContent = settings.bank;
-            document.getElementById('sidebar-rek').textContent = settings.rekening;
-            document.getElementById('f-bank').value = settings.bank;
-            document.getElementById('f-rekening').value = settings.rekening;
-            document.getElementById('badge-count').textContent = getRecordsByYear().length;
-        }
-
-        function applySettingsToUI() {
-            document.getElementById('sidebar-bank').textContent = settings.bank;
-            document.getElementById('sidebar-rek').textContent = settings.rekening;
-            document.getElementById('f-bank').value = settings.bank;
-            document.getElementById('f-rekening').value = settings.rekening;
-            document.getElementById('badge-count').textContent = records.length;
-        }
-
-        // ================= NAVIGASI TAB =================
-        function switchTab(tabName) {
-            const tabs = ['dashboard', 'form', 'history', 'settings'];
-            tabs.forEach(t => {
-                document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
-                const btn = document.getElementById(`nav-${t}`);
-                if (t === tabName) {
-                    btn.className = 'nav-btn flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all bg-teal-600 text-white shadow-md whitespace-nowrap';
-                } else {
-                    btn.className = 'nav-btn flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-200 hover:bg-white/10 hover:text-white whitespace-nowrap';
-                }
-            });
-
-            const titles = {
-                dashboard: ['Dashboard & Rekapitulasi Bulanan', 'Ringkasan permintaan pencairan dana BLUD Puskesmas Pekalangan Kota Cirebon'],
-                form: ['Formulir S-PPD Baru', 'Input nomor surat, rincian kegiatan, dan cetak dokumen resmi A4'],
-                history: ['Riwayat & Arsip S-PPD', 'Kelola, edit, cetak ulang, atau hapus arsip permintaan pencairan dana'],
-                settings: ['Pengaturan Administrator', 'Konfigurasi kop surat, rekening default, penandatangan, dan kode akses']
-            };
-            document.getElementById('page-title').textContent = titles[tabName][0];
-            document.getElementById('page-subtitle').textContent = titles[tabName][1];
-
-            if (tabName === 'dashboard') renderDashboard();
-            if (tabName === 'history') renderHistory();
-            lucide.createIcons();
-        }
-
-        function startNewForm() {
-            resetForm();
-            switchTab('form');
-        }
-
-        // ================= FORMAT RUPIAH & TERBILANG =================
-        function formatRupiah(num) {
-            const n = Number(num) || 0;
-            return 'Rp ' + n.toLocaleString('id-ID');
-        }
-
-        function terbilang(nilai) {
-            nilai = Math.floor(Math.abs(Number(nilai) || 0));
-            const huruf = ['', 'Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan', 'Sembilan', 'Sepuluh', 'Sebelas'];
-            let temp = '';
-            if (nilai < 12) temp = ' ' + huruf[nilai];
-            else if (nilai < 20) temp = terbilang(nilai - 10) + ' Belas';
-            else if (nilai < 100) temp = terbilang(Math.floor(nilai / 10)) + ' Puluh' + terbilang(nilai % 10);
-            else if (nilai < 200) temp = ' Seratus' + terbilang(nilai - 100);
-            else if (nilai < 1000) temp = terbilang(Math.floor(nilai / 100)) + ' Ratus' + terbilang(nilai % 100);
-            else if (nilai < 2000) temp = ' Seribu' + terbilang(nilai - 1000);
-            else if (nilai < 1000000) temp = terbilang(Math.floor(nilai / 1000)) + ' Ribu' + terbilang(nilai % 1000);
-            else if (nilai < 1000000000) temp = terbilang(Math.floor(nilai / 1000000)) + ' Juta' + terbilang(nilai % 1000000);
-            else if (nilai < 1000000000000) temp = terbilang(Math.floor(nilai / 1000000000)) + ' Miliar' + terbilang(nilai % 1000000000);
-            else temp = terbilang(Math.floor(nilai / 1000000000000)) + ' Triliun' + terbilang(nilai % 1000000000000);
-            return temp;
-        }
-
-        function getTerbilangRupiah(num) {
-            const n = Math.floor(Math.abs(Number(num) || 0));
-            if (n === 0) return 'Nol Rupiah';
-            return (terbilang(n).trim() + ' Rupiah').replace(/\s+/g, ' ');
-        }
-
-        // ================= FORM DINAMIS =================
-        function addItemRow(data = { uraian: '', jumlah: '', ket: '' }) {
-            const tbody = document.getElementById('items-tbody');
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-                <td class="px-3 py-2 text-center font-medium text-slate-500 row-no">1</td>
-                <td class="px-3 py-2"><input type="text" class="item-uraian w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 outline-none" placeholder="Uraian belanja / kegiatan..." value="${escapeHtml(data.uraian)}" required></td>
-                <td class="px-3 py-2"><input type="number" min="0" class="item-jumlah w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-sm text-right focus:ring-2 focus:ring-teal-500 outline-none" placeholder="0" value="${data.jumlah}" oninput="recalculateForm()" required></td>
-                <td class="px-3 py-2"><input type="text" class="item-ket w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 outline-none" placeholder="Opsional" value="${escapeHtml(data.ket)}"></td>
-                <td class="px-3 py-2 text-center"><button type="button" onclick="removeItemRow(this)" class="p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition" title="Hapus Baris"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td>
-            `;
-            tbody.appendChild(tr);
-            renumberRows();
-            recalculateForm();
-            lucide.createIcons();
-        }
-
-        function removeItemRow(btn) {
-            const tbody = document.getElementById('items-tbody');
-            if (tbody.children.length <= 1) {
-                showToast('Minimal harus ada 1 baris uraian.');
-                return;
-            }
-            btn.closest('tr').remove();
-            renumberRows();
-            recalculateForm();
-        }
-
-        function renumberRows() {
-            document.querySelectorAll('#items-tbody .row-no').forEach((el, idx) => {
-                el.textContent = idx + 1;
-            });
-        }
-
-        function getFormItems() {
-            const items = [];
-            document.querySelectorAll('#items-tbody tr').forEach(tr => {
-                items.push({
-                    uraian: tr.querySelector('.item-uraian').value.trim(),
-                    jumlah: Number(tr.querySelector('.item-jumlah').value) || 0,
-                    ket: tr.querySelector('.item-ket').value.trim()
-                });
-            });
-            return items;
-        }
-
-        function recalculateForm() {
-            const total = getFormItems().reduce((acc, i) => acc + i.jumlah, 0);
-            document.getElementById('form-total-display').textContent = formatRupiah(total);
-            const dibayarInput = Number(document.getElementById('f-dibayarkan').value) || 0;
-            const terbilangBasis = dibayarInput > 0 ? dibayarInput : total;
-            document.getElementById('f-terbilang-display').textContent = getTerbilangRupiah(terbilangBasis);
-            return total;
-        }
-
-        function syncDibayarkan() {
-            const total = getFormItems().reduce((acc, i) => acc + i.jumlah, 0);
-            document.getElementById('f-dibayarkan').value = total;
-            recalculateForm();
-        }
-
-        function resetForm() {
-            document.getElementById('edit-id').value = '';
-            document.getElementById('f-nomor').value = '';
-            document.getElementById('f-tanggal').value = new Date().toISOString().split('T')[0];
-            document.getElementById('f-bulan').value = new Date().getMonth();
-            document.getElementById('f-periode').value = selectedYear;
-            document.getElementById('f-dari').value = 'Bendahara Pengeluaran';
-            document.getElementById('f-kepada').value = 'Pejabat Pengelola keuangan (PPK)';
-            document.getElementById('f-bank').value = settings.bank;
-            document.getElementById('f-rekening').value = settings.rekening;
-            document.getElementById('f-dibayarkan').value = '';
-            document.getElementById('items-tbody').innerHTML = '';
-            addItemRow();
-        }
-
-        function collectFormData() {
-            const items = getFormItems();
-            const totalDiminta = items.reduce((a, b) => a + b.jumlah, 0);
-            const rawDibayar = document.getElementById('f-dibayarkan').value;
-            const dibayarkan = rawDibayar === '' ? totalDiminta : (Number(rawDibayar) || 0);
-            return {
-                id: document.getElementById('edit-id').value || ('sppd_' + Date.now()),
-                nomor: document.getElementById('f-nomor').value.trim(),
-                tanggal: document.getElementById('f-tanggal').value,
-                bulan: Number(document.getElementById('f-bulan').value),
-                periode: document.getElementById('f-periode').value.trim() || selectedYear,
-                dari: document.getElementById('f-dari').value.trim(),
-                kepada: document.getElementById('f-kepada').value.trim(),
-                bank: document.getElementById('f-bank').value.trim(),
-                rekening: document.getElementById('f-rekening').value.trim(),
-                items,
-                totalDiminta,
-                dibayarkan,
-                terbilang: getTerbilangRupiah(dibayarkan > 0 ? dibayarkan : totalDiminta),
-                updatedAt: new Date().toISOString()
-            };
-        }
-
-        function saveSPPD(shouldPrint = false) {
-            const form = document.getElementById('sppd-form');
-            if (!form.checkValidity()) {
-                form.reportValidity();
-                return null;
-            }
-            const record = collectFormData();
-            const idx = records.findIndex(r => r.id === record.id);
-            if (idx >= 0) {
-                records[idx] = record;
-                showToast('Data S-PPD berhasil diperbarui.');
-            } else {
-                records.unshift(record);
-                showToast('Data S-PPD baru berhasil disimpan.');
-            }
-            // Sinkronkan filter tahun ke tahun surat yang baru disimpan
-            if (AVAILABLE_YEARS.includes(String(record.periode))) {
-                selectedYear = String(record.periode);
-                document.getElementById('global-year-select').value = selectedYear;
-                updateYearLabels();
-            }
-            persistRecords();
-            renderDashboard();
-            renderHistory();
-            if (shouldPrint) {
-                populatePrintArea(record);
-                setTimeout(() => window.print(), 200);
-            } else {
-                switchTab('history');
-            }
-            return record;
-        }
-
-        function saveAndPreview() {
-            saveSPPD(true);
-        }
-
-        // ================= DASHBOARD & CHART =================
-        function renderDashboard() {
-            const yearRecords = getRecordsByYear();
-            document.getElementById('badge-count').textContent = yearRecords.length;
-
-            const totalDiminta = yearRecords.reduce((s, r) => s + (r.totalDiminta || 0), 0);
-            const totalDibayar = yearRecords.reduce((s, r) => s + (r.dibayarkan || 0), 0);
-            const monthlyTotals = Array(12).fill(0);
-            const monthlyCounts = Array(12).fill(0);
-
-            yearRecords.forEach(r => {
-                const m = Number(r.bulan);
-                if (m >= 0 && m < 12) {
-                    monthlyTotals[m] += (r.totalDiminta || 0);
-                    monthlyCounts[m] += 1;
-                }
-            });
-
-            let maxVal = 0, maxIdx = -1;
-            monthlyTotals.forEach((v, i) => {
-                if (v > maxVal) { maxVal = v; maxIdx = i; }
-            });
-
-            document.getElementById('stat-total-diminta').textContent = formatRupiah(totalDiminta);
-            document.getElementById('stat-jumlah-surat').textContent = yearRecords.length + ' Surat';
-            document.getElementById('stat-total-dibayar').textContent = formatRupiah(totalDibayar);
-            document.getElementById('stat-bulan-tertinggi').textContent = maxIdx >= 0 ? MONTHS[maxIdx] : '-';
-            document.getElementById('stat-bulan-tertinggi-nom').textContent = formatRupiah(maxVal);
-
-            // Tabel Rekap 12 Bulan
-            const recapBody = document.getElementById('monthly-recap-body');
-            recapBody.innerHTML = MONTHS.map((m, i) => `
-                <tr class="hover:bg-slate-50 transition">
-                    <td class="px-4 py-2 font-medium text-slate-700">${m}</td>
-                    <td class="px-3 py-2 text-center">
-                        <span class="px-2 py-0.5 rounded-full text-xs font-semibold ${monthlyCounts[i] > 0 ? 'bg-teal-100 text-teal-800' : 'bg-slate-100 text-slate-400'}">${monthlyCounts[i]}</span>
-                    </td>
-                    <td class="px-4 py-2 text-right font-semibold ${monthlyTotals[i] > 0 ? 'text-slate-800' : 'text-slate-400'}">${formatRupiah(monthlyTotals[i])}</td>
-                </tr>
-            `).join('');
-
-            // Grafik Chart.js
-            const ctx = document.getElementById('monthlyChart').getContext('2d');
-            if (monthlyChartInstance) monthlyChartInstance.destroy();
-            monthlyChartInstance = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: MONTHS.map(m => m.slice(0, 3)),
-                    datasets: [{
-                        label: 'Permintaan Dana (Rp)',
-                        data: monthlyTotals,
-                        backgroundColor: 'rgba(13, 148, 136, 0.85)',
-                        hoverBackgroundColor: 'rgba(15, 118, 110, 1)',
-                        borderRadius: 8,
-                        borderSkipped: false
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            callbacks: {
-                                label: ctx => ' ' + formatRupiah(ctx.raw)
-                            }
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            ticks: {
-                                callback: v => v >= 1000000 ? 'Rp ' + (v / 1000000) + 'jt' : 'Rp ' + v.toLocaleString('id-ID')
-                            }
-                        }
-                    }
-                }
-            });
-        }
-
-        // ================= RIWAYAT & ARSIP =================
-        function renderHistory() {
-            const filterBulan = document.getElementById('filter-bulan').value;
-            const query = document.getElementById('search-history').value.toLowerCase().trim();
-            const tbody = document.getElementById('history-tbody');
-            const empty = document.getElementById('history-empty');
-
-            const filtered = getRecordsByYear().filter(r => {
-                const matchBulan = filterBulan === 'all' || String(r.bulan) === filterBulan;
-                const text = (r.nomor + ' ' + r.items.map(i => i.uraian).join(' ')).toLowerCase();
-                return matchBulan && (!query || text.includes(query));
-            });
-
-            if (filtered.length === 0) {
-                tbody.innerHTML = '';
-                empty.classList.remove('hidden');
-                return;
-            }
-            empty.classList.add('hidden');
-            tbody.innerHTML = filtered.map(r => `
-                <tr class="hover:bg-slate-50 transition">
-                    <td class="px-4 py-3 font-semibold text-slate-800">${escapeHtml(r.nomor)}</td>
-                    <td class="px-4 py-3 text-slate-600 text-xs">${formatTanggalIndo(r.tanggal)}<br><span class="text-teal-700 font-semibold">${MONTHS[r.bulan] || ''} ${r.periode}</span></td>
-                    <td class="px-4 py-3 text-slate-700 max-w-xs truncate">${escapeHtml(r.items[0]?.uraian || '-')} ${r.items.length > 1 ? `<span class="text-xs text-slate-400">(+${r.items.length - 1} lainnya)</span>` : ''}</td>
-                    <td class="px-4 py-3 text-right font-semibold text-slate-800">${formatRupiah(r.totalDiminta)}</td>
-                    <td class="px-4 py-3 text-right font-semibold text-emerald-700">${formatRupiah(r.dibayarkan)}</td>
-                    <td class="px-4 py-3">
-                        <div class="flex items-center justify-center gap-1.5">
-                            <button onclick="printRecord('${r.id}')" class="p-1.5 rounded-lg bg-teal-50 text-teal-700 hover:bg-teal-100" title="Cetak A4"><i data-lucide="printer" class="w-4 h-4"></i></button>
-                            <button onclick="editRecord('${r.id}')" class="p-1.5 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100" title="Edit"><i data-lucide="pencil" class="w-4 h-4"></i></button>
-                            <button onclick="askDeleteRecord('${r.id}')" class="p-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100" title="Hapus"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-                        </div>
-                    </td>
-                </tr>
-            `).join('');
-            lucide.createIcons();
-        }
-
-        function editRecord(id) {
-            const r = records.find(x => x.id === id);
-            if (!r) return;
-            document.getElementById('edit-id').value = r.id;
-            document.getElementById('f-nomor').value = r.nomor;
-            document.getElementById('f-tanggal').value = r.tanggal;
-            document.getElementById('f-bulan').value = r.bulan;
-            document.getElementById('f-periode').value = r.periode;
-            document.getElementById('f-dari').value = r.dari;
-            document.getElementById('f-kepada').value = r.kepada;
-            document.getElementById('f-bank').value = r.bank;
-            document.getElementById('f-rekening').value = r.rekening;
-            document.getElementById('f-dibayarkan').value = r.dibayarkan;
-            document.getElementById('items-tbody').innerHTML = '';
-            (r.items || []).forEach(it => addItemRow(it));
-            if (!r.items || r.items.length === 0) addItemRow();
-            switchTab('form');
-        }
-
-        function askDeleteRecord(id) {
-            openConfirmModal('Hapus Data S-PPD', 'Data yang dihapus tidak dapat dikembalikan. Lanjutkan?', () => {
-                records = records.filter(r => r.id !== id);
-                persistRecords();
-                renderDashboard();
-                renderHistory();
-                showToast('Data S-PPD berhasil dihapus.');
-            });
-        }
-
-        function printRecord(id) {
-            const r = records.find(x => x.id === id);
-            if (!r) return;
-            populatePrintArea(r);
-            setTimeout(() => window.print(), 150);
-        }
-
-        // ================= POPULATE CETAK A4 =================
-        function populatePrintArea(r) {
-            document.getElementById('p-pemda').textContent = settings.pemda;
-            document.getElementById('p-dinas').textContent = settings.dinas;
-            document.getElementById('p-unit').textContent = settings.unit;
-            document.getElementById('p-alamat').textContent = settings.alamat;
-            document.getElementById('p-kontak').textContent = settings.kontak;
-
-            document.getElementById('p-nomor').textContent = r.nomor || '-';
-            document.getElementById('p-tanggal').textContent = formatTanggalIndo(r.tanggal);
-            document.getElementById('p-dari').textContent = r.dari || 'Bendahara Pengeluaran';
-            document.getElementById('p-periode').textContent = r.periode || selectedYear;
-            document.getElementById('p-bank').textContent = r.bank || settings.bank;
-            document.getElementById('p-rekening').textContent = r.rekening || settings.rekening;
-            document.getElementById('p-sebesar').textContent = 'Rp. ' + (r.totalDiminta || 0).toLocaleString('id-ID');
-            document.getElementById('p-kepada').textContent = r.kepada || 'Pejabat Pengelola keuangan (PPK)';
-
-            const tbody = document.getElementById('p-items-body');
-            let rowsHtml = '';
-            const minRows = Math.max(10, (r.items || []).length);
-            for (let i = 0; i < minRows; i++) {
-                const it = (r.items || [])[i];
-                if (it) {
-                    rowsHtml += `
-                        <tr>
-                            <td style="padding:5px; text-align:center;">${i + 1}</td>
-                            <td style="padding:5px;">${escapeHtml(it.uraian)}</td>
-                            <td style="padding:5px; text-align:right;">Rp. ${Number(it.jumlah || 0).toLocaleString('id-ID')}</td>
-                            <td style="padding:5px;">${escapeHtml(it.ket || '')}</td>
-                        </tr>`;
-                } else {
-                    rowsHtml += `<tr><td style="height:22px;"></td><td></td><td></td><td></td></tr>`;
-                }
-            }
-            tbody.innerHTML = rowsHtml;
-
-            document.getElementById('p-total').textContent = 'Rp. ' + (r.totalDiminta || 0).toLocaleString('id-ID');
-            document.getElementById('p-diminta').textContent = 'Rp. ' + (r.totalDiminta || 0).toLocaleString('id-ID');
-            document.getElementById('p-dibayarkan').textContent = 'Rp. ' + (r.dibayarkan || 0).toLocaleString('id-ID');
-            document.getElementById('p-terbilang').textContent = r.terbilang || getTerbilangRupiah(r.totalDiminta);
-
-            document.getElementById('p-titimangsa').textContent = r.tanggal
-                ? `Cirebon, ${formatTanggalIndo(r.tanggal)}`
-                : `Cirebon, ................ ${r.periode || selectedYear}`;
-            document.getElementById('p-direktur').textContent = settings.direktur;
-            document.getElementById('p-nip-direktur').textContent = settings.nipDirektur;
-            document.getElementById('p-bendahara').textContent = settings.bendahara;
-            document.getElementById('p-nip-bendahara').textContent = settings.nipBendahara;
-        }
-
-        // ================= PENGATURAN & PIN =================
-        function requestSettingsAccess() {
-            if (isSettingsUnlocked) {
-                fillSettingsForm();
-                switchTab('settings');
-                return;
-            }
-            document.getElementById('pin-input').value = '';
-            document.getElementById('pin-error').classList.add('hidden');
-            document.getElementById('pin-modal').classList.remove('hidden');
-            document.getElementById('pin-modal').classList.add('flex');
-            setTimeout(() => document.getElementById('pin-input').focus(), 100);
-        }
-
-        function closePinModal() {
-            document.getElementById('pin-modal').classList.add('hidden');
-            document.getElementById('pin-modal').classList.remove('flex');
-        }
-
-        function verifyPin() {
-            const val = document.getElementById('pin-input').value;
-            if (val === settings.pin) {
-                isSettingsUnlocked = true;
-                closePinModal();
-                fillSettingsForm();
-                switchTab('settings');
-                showToast('Akses pengaturan terbuka.');
-            } else {
-                document.getElementById('pin-error').classList.remove('hidden');
-            }
-        }
-
-        function lockSettings() {
-            isSettingsUnlocked = false;
-            switchTab('dashboard');
-            showToast('Pengaturan dikunci kembali.');
-        }
-
-        function fillSettingsForm() {
-            document.getElementById('s-pemda').value = settings.pemda;
-            document.getElementById('s-dinas').value = settings.dinas;
-            document.getElementById('s-unit').value = settings.unit;
-            document.getElementById('s-alamat').value = settings.alamat;
-            document.getElementById('s-kontak').value = settings.kontak;
-            document.getElementById('s-bank').value = settings.bank;
-            document.getElementById('s-rekening').value = settings.rekening;
-            document.getElementById('s-direktur').value = settings.direktur;
-            document.getElementById('s-nip-direktur').value = settings.nipDirektur;
-            document.getElementById('s-bendahara').value = settings.bendahara;
-            document.getElementById('s-nip-bendahara').value = settings.nipBendahara;
-            document.getElementById('s-pin').value = '';
-        }
-
-        function saveSettings() {
-            settings.pemda = document.getElementById('s-pemda').value.trim();
-            settings.dinas = document.getElementById('s-dinas').value.trim();
-            settings.unit = document.getElementById('s-unit').value.trim();
-            settings.alamat = document.getElementById('s-alamat').value.trim();
-            settings.kontak = document.getElementById('s-kontak').value.trim();
-            settings.bank = document.getElementById('s-bank').value.trim();
-            settings.rekening = document.getElementById('s-rekening').value.trim();
-            settings.direktur = document.getElementById('s-direktur').value.trim();
-            settings.nipDirektur = document.getElementById('s-nip-direktur').value.trim();
-            settings.bendahara = document.getElementById('s-bendahara').value.trim();
-            settings.nipBendahara = document.getElementById('s-nip-bendahara').value.trim();
-
-            const newPin = document.getElementById('s-pin').value.trim();
-            if (newPin.length >= 4) settings.pin = newPin;
-
-            localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
-            applySettingsToUI();
-            showToast('Pengaturan berhasil disimpan!');
-        }
-
-        function confirmResetAll() {
-            openConfirmModal('Reset Semua Data', 'Semua arsip S-PPD dan pengaturan akan dikembalikan ke bawaan awal. Lanjutkan?', () => {
-                localStorage.removeItem(STORAGE_KEY_RECORDS);
-                localStorage.removeItem(STORAGE_KEY_SETTINGS);
-                settings = { ...DEFAULT_SETTINGS };
-                records = [];
-                applySettingsToUI();
-                fillSettingsForm();
-                renderDashboard();
-                renderHistory();
-                showToast('Semua data telah direset.');
-            });
-        }
-
-        // ================= UTILITAS UI =================
-        function openConfirmModal(title, msg, onOk) {
-            document.getElementById('confirm-title').textContent = title;
-            document.getElementById('confirm-msg').textContent = msg;
-            confirmCallback = onOk;
-            document.getElementById('confirm-modal').classList.remove('hidden');
-            document.getElementById('confirm-modal').classList.add('flex');
-            document.getElementById('confirm-ok-btn').onclick = () => {
-                closeConfirmModal();
-                if (confirmCallback) confirmCallback();
-            };
-        }
-
-        function closeConfirmModal() {
-            document.getElementById('confirm-modal').classList.add('hidden');
-            document.getElementById('confirm-modal').classList.remove('flex');
-        }
-
-        function showToast(text) {
-            const toast = document.getElementById('toast');
-            document.getElementById('toast-text').textContent = text;
-            toast.classList.remove('hidden');
-            setTimeout(() => toast.classList.add('hidden'), 2800);
-        }
-
-        function formatTanggalIndo(dateStr) {
-            if (!dateStr) return '-';
-            const parts = dateStr.split('-');
-            if (parts.length !== 3) return dateStr;
-            const d = Number(parts[2]);
-            const m = Number(parts[1]) - 1;
-            const y = parts[0];
-            return `${d} ${MONTHS[m] || ''} ${y}`;
-        }
-
-        function escapeHtml(str) {
-            return String(str || '').replace(/[&<>"']/g, m => ({
-                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-            })[m]);
-        }
-
-        window.addEventListener('DOMContentLoaded', initApp);
-    </script>
+    // INIT
+    document.addEventListener('DOMContentLoaded', () => {
+      renderDashboard();
+      lucide.createIcons();
+    });
+  </script>
 </body>
 </html>
